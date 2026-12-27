@@ -75,8 +75,8 @@ dialog{background:#17191b}dialog::backdrop{background:#000b}input[type=checkbox]
 <div class=row><button onclick="pick([0,1,2,3,4])">Werkdagen</button><button onclick="pick([0,1,2,3,4,5,6])">Elke dag</button></div>
 <p id=err></p><div class="row bar"><button class="green grow" onclick="commit()">Opslaan</button><button id=testBtn onclick="testNow()">▶ Nu testen</button><button class=red id=removeBtn onclick="removeOne()">Verwijder</button></div></dialog>
 <dialog id=phonesDlg><div class="row spread"><h2>Bedien met je telefoon</h2><button onclick="phonesDlg.close()">✕</button></div><p class=bar>Gebruik alleen je eigen vertrouwde wifi. De verbinding is lokaal via HTTP en niet versleuteld. Iedereen met de link op je netwerk kan je wekker bedienen.</p><div id=dnsDetails>Netwerk controleren…</div><button onclick="phones()">Opnieuw controleren</button><div id=pair><p>Scan met de camera en bewaar de pagina als favoriet.</p><img id=qr alt="QR-code"><p id=phoneLink></p><button id=switchQr onclick="showQr(!rawQr)">IP-link tonen</button></div><button id=pairBtn class="green bar" onclick="pairPhone()"></button><p id=pairErr></p></dialog>
-<section id=player aria-label="Speler op de Lenovo"><span id="versionBadge" aria-label="Geïnstalleerde versie">Morgen v1.3.0</span><div class=grow style="min-width:0"><small>OP DE LENOVO <span id=countdown></span></small><div id=live aria-live=polite>Gereed</div></div>
-<select id=quick aria-label="Direct afspelen"><option value=news>Laatste nieuws</option><option value=reflection>Overdenking</option><option value=pod>Bijbelpodcast</option><option value=radio>Groot Nieuws Radio</option><option value=music>Spotify hervatten</option></select>
+<section id=player aria-label="Speler op de Lenovo"><span id="versionBadge" aria-label="Geïnstalleerde versie">Morgen v1.4.0</span><div class=grow style="min-width:0"><small>OP DE LENOVO <span id=countdown></span></small><div id=live aria-live=polite>Gereed</div></div>
+<select id=quick aria-label="Direct afspelen"><option value=news>Laatste nieuws</option><option value=reflection>Overdenking</option><option value=pod>Bijbelpodcast</option><option value=radio>Groot Nieuws Radio</option></select>
 <button id=playNow onclick="quickPlay()">▶︎ Speel</button><button class=halt onclick="act('/stop')">■ Stop</button></section>
 <script>
 async function quickPlay(){
@@ -137,7 +137,13 @@ function edit(k,d,i=null,sleep=false){
  $('url').value=e?.url||'';$('query').value=e?.title||'';$('words').value=e?.text||''
  $('testBtn').textContent=sleep?'▶ Start nu':'▶ Nu testen';$('removeBtn').hidden=!e;$('err').textContent='';pick([d]);fields();$('editor').showModal()
 }
-function openMusic(){location.assign('/music'+(admin?'':location.hash))}
+function openMusic(){
+ if(!admin){location.assign('/music'+location.hash);return}
+ let t=window.open('','MorgenMusic')
+ if(!t){location.assign('/music');return}
+ try{if(t.location.href==='about:blank')t.location.replace('/music')}catch{}
+ t.focus()
+}
 async function library(id=$('fileChoice').value){
  let sel=$('fileChoice');sel.replaceChildren(new Option('Laden…',''))
  let files=await api('/music/library')
