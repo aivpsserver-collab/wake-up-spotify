@@ -17,9 +17,26 @@ with tempfile.TemporaryDirectory() as d:
     def mock(c,e):
         seen.append(c['verse'])
         e.wait(3)
+    real_play=w.play
     w.play=mock
     post('test')
     post('stop')
     assert seen==['Hallo'] and not w.worker.is_alive()
     server.shutdown()
     print('OK')
+    from unittest.mock import patch,MagicMock
+    sample=b'<rss><channel><item><title>Dag 645: B</title><enclosure url="https://traffic.omny.fm/b"/></item><item><title>Dag 643: A</title><enclosure url="https://traffic.omny.fm/a"/></item></channel></rss>'
+    items=w.episodes(sample)
+    proc=MagicMock()
+    proc.__enter__.return_value.poll.return_value=0
+    proc.__enter__.return_value.returncode=0
+    w.cfg=dict(c,pod=True,verse='',day=643)
+    with patch.object(w,'podcast',return_value=items),patch.object(w.sp,'Popen',return_value=proc) as player:
+        w.play=real_play
+        w.play(w.cfg.copy(),threading.Event())
+        assert w.day(w.cfg)==643
+        w.play(w.cfg,threading.Event())
+        assert w.day(w.cfg)==645 and player.call_args.args[0][-1].endswith('/a')
+        w.play(w.cfg,threading.Event())
+        assert w.day(w.cfg)==643
+    print('Podcast OK')
