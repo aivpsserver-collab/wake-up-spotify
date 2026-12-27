@@ -1,4 +1,5 @@
 import wekker as w
+import muziek
 import json, datetime, time, threading, secrets, socket, re, ipaddress, subprocess, os
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
@@ -41,9 +42,10 @@ def require(ok):
 def check(e):
     require(type(e['d']) is int and 0<=e['d']<7)
     require(re.fullmatch(r'([01]\d|2[0-3]):[0-5]\d',e['at']))
-    require(e['kind'] in ('music','radio','news','pod','reflection','voice','stop','old'))
+    require(e['kind'] in ('file','music','radio','news','pod','reflection','voice','stop','old'))
     require(all(isinstance(e[k],str) and len(e[k])<=n for k,n in [('title',100),('url',500),('text',900)]))
     require(type(e['minutes']) is int and 0<=e['minutes']<=480)
+    if e['kind']=='file': require(re.fullmatch('[a-f0-9]{64}',e['fileId']))
     if e['kind']=='voice': require(e['text'].strip())
     if e['url']: require(re.fullmatch(r'https://open\.spotify\.com/(?:intl-[a-z]+/)?(?:track|album|playlist)/[A-Za-z0-9]+(?:\?[^ ]*)?',e['url']))
 def validate(x):
@@ -58,16 +60,28 @@ def advance(c,items,number):
             state['rev']+=1
             save(state)
 w.advance=advance
+deadline=0
+def remaining():
+    if not w.worker or not w.worker.is_alive() or w.cancel.is_set(): return 0
+    return max(0,int(deadline-time.monotonic()+.99))
 def launch(e,scheduled=False):
+    global deadline
     if e['kind']=='stop':
         with w.lock: w.stop()
         return
     kind=e['kind']
     c=dict(w.cfg) if kind=='old' else dict(verse=e['text'] if kind=='voice' else '',pod=kind=='pod',source={'news':'news','radio':w.sources[1],'music':'Spotify','reflection':'reflection'}.get(kind,'Stem'),url=e['url'])
     c.update(resume=e.get("resume") is True,day=state['day'] if scheduled else e.get('previewDay',state['day']),scheduled=scheduled)
+    if kind=='file':
+        c.update(source='local',fileId=e['fileId'])
+    if scheduled:
+        c['resume']=False
+        if c['source']=='Spotify':
+            c.update(source='Stem',url='',verse=c.get('verse') or 'Goedemorgen. Tijd om op te staan.')
     with w.lock:
         w.start(c)
         ev=w.cancel
+        deadline=time.monotonic()+60*e["minutes"] if e["minutes"] else 0
         if e['minutes']:
             timer=threading.Timer(e['minutes']*60,ev.set)
             timer.daemon=True
@@ -176,8 +190,23 @@ class Web(BaseHTTPRequestHandler):
         self.send_header('Content-Length',str(len(b)))
         self.end_headers()
         self.wfile.write(b)
+    def log_request(self,code='-',size='-'):
+        if self.path.partition('?')[0]!='/callback': super().log_request(code,size)
     def do_GET(self):
         if not self.trusted(): return self.send_error(403)
+        if self.path.partition('?')[0]=='/callback':
+            if self.server is mobile or self.headers.get('Host')!='127.0.0.1:8765': return self.send_error(403)
+            try: ok=muziek.callback(self.path)
+            except Exception: ok=False
+            self.send_response(303)
+            self.send_header('Referrer-Policy','no-referrer')
+            self.send_header('Cache-Control','no-store')
+            self.send_header('Location','/music?auth='+('ok' if ok else 'error'))
+            self.end_headers()
+            return
+        if self.path.partition('?')[0]=='/music':
+            page=Path(__file__).with_name('music.html').read_text()
+            return self.reply(page.replace('INSTANCE_ID',local_version).replace('LOCALKEY',local if self.server is not mobile else '').encode(),'text/html;charset=utf-8')
         if self.path=='/version': return self.reply(local_version)
         if self.path=='/status' and self.server is not mobile: return self.reply(w.status)
         if self.path.partition('?')[0]!='/': return self.send_error(404)
@@ -191,8 +220,11 @@ class Web(BaseHTTPRequestHandler):
             if not 0<n<600000: raise ValueError()
             x=json.loads(self.rfile.read(n))
             admin=self.server is not mobile
+            if self.path.startswith('/music/'):
+                try: return self.reply(muziek.api(self.path,x,admin))
+                except muziek.Message as err: return self.reply(str(err),code=400)
             if self.path=='/network' and admin: return self.reply(dnsinfo())
-            if self.path=='/status': return self.reply(dict(status=w.status,rev=state['rev'], today=datetime.datetime.now().weekday(),now=datetime.datetime.now().strftime('%H:%M')))
+            if self.path=='/status': return self.reply(dict(status=w.status,remaining=remaining(),rev=state['rev'], today=datetime.datetime.now().weekday(),now=datetime.datetime.now().strftime('%H:%M')))
             if self.path=='/save':
                 validate(x)
                 with gate:
