@@ -40,7 +40,7 @@ def require(ok):
 def check(e):
     require(type(e['d']) is int and 0<=e['d']<7)
     require(re.fullmatch(r'([01]\d|2[0-3]):[0-5]\d',e['at']))
-    require(e['kind'] in ('music','radio','pod','reflection','voice','stop','old'))
+    require(e['kind'] in ('music','radio','news','pod','reflection','voice','stop','old'))
     require(all(isinstance(e[k],str) and len(e[k])<=n for k,n in [('title',100),('url',500),('text',900)]))
     require(type(e['minutes']) is int and 0<=e['minutes']<=480)
     if e['kind']=='voice': require(e['text'].strip())
@@ -62,8 +62,8 @@ def launch(e,scheduled=False):
         with w.lock: w.stop()
         return
     kind=e['kind']
-    c=dict(w.cfg) if kind=='old' else dict(verse=e['text'] if kind=='voice' else '',pod=kind=='pod',source={'radio':w.sources[1],'music':'Spotify','reflection':'reflection'}.get(kind,'Stem'),url=e['url'])
-    c.update(day=state['day'] if scheduled else e.get('previewDay',state['day']),scheduled=scheduled)
+    c=dict(w.cfg) if kind=='old' else dict(verse=e['text'] if kind=='voice' else '',pod=kind=='pod',source={'news':'news','radio':w.sources[1],'music':'Spotify','reflection':'reflection'}.get(kind,'Stem'),url=e['url'])
+    c.update(resume=e.get("resume") is True,day=state['day'] if scheduled else e.get('previewDay',state['day']),scheduled=scheduled)
     with w.lock:
         w.start(c)
         ev=w.cancel
@@ -152,7 +152,13 @@ class Web(BaseHTTPRequestHandler):
             elif self.path=='/test':
                 check(x)
                 launch(x)
-            elif self.path=='/stop': w.cancel.set()
+            elif self.path=='/stop':
+                with w.lock:
+                    w.cancel.set()
+                    if not w.worker or not w.worker.is_alive(): w.status='Gestopt'
+            elif self.path=='/quick':
+                if x['kind'] not in ('news','reflection','radio','music','pod'): raise ValueError()
+                launch(dict(kind=x['kind'],url='',text='',minutes=0))
             elif self.path=='/phone' and admin: phone(x['on'])
             elif self.path=='/qr' and admin and mobile:
                 import base64, io, qrcode
