@@ -13,6 +13,9 @@ body{padding-bottom:115px}
 #player .halt{background:#36574f;color:#fff}
 #toast{bottom:135px}
 @media(max-width:680px){#player{display:grid;grid-template-columns:1fr auto auto;gap:6px;padding:9px 12px max(9px,env(safe-area-inset-bottom))}#player .grow{grid-column:1/-1;min-width:0}#player select{width:100%;min-width:0;font-size:14px;padding:9px}body{padding-bottom:142px}#toast{bottom:156px}}
+#versionBadge{position:absolute;right:14px;bottom:calc(100% + 8px);padding:4px 11px;border:1px solid #ffffff44;border-radius:20px;background:#163d36f2;color:#deffea;box-shadow:0 3px 12px #163d3626;font:600 12px/1.4 system-ui;letter-spacing:.2px;white-space:nowrap;pointer-events:none}
+body{padding-bottom:calc(155px + env(safe-area-inset-bottom))}
+@media(max-width:680px){body{padding-bottom:calc(195px + env(safe-area-inset-bottom))}#versionBadge{right:10px}}
 </style>
 <main><header><div class=brand><b>☀</b> Morgen</div><div class=row><button id=phoneBtn onclick="phones()">Telefoon</button><button id=power onclick="togglePlan()">Agenda</button></div></header>
 <section class=hero><svg viewBox="0 0 560 200" preserveAspectRatio="xMaxYMax slice"><circle cx="394" cy="111" r="95" fill="#326155"/><circle cx="394" cy="111" r="70" fill="#568572"/><circle cx="394" cy="111" r="48" fill="#ffce88"/><path d="M0 200 Q180 42 356 139 T620 60 V220H0" fill="#7ca995"/><path d="M0 210 Q210 185 360 148 T590 120 V220H0" fill="#3c7465"/><path d="M0 210 Q145 100 380 175 T600 138 V220H0" fill="#26594e"/></svg>
@@ -36,7 +39,7 @@ body{padding-bottom:115px}
 <div class=row><button onclick="pick([0,1,2,3,4])">Werkdagen</button><button onclick="pick([0,1,2,3,4,5,6])">Elke dag</button></div>
 <p id=err></p><div class="row bar"><button class="green grow" onclick="commit()">Opslaan</button><button id=testBtn onclick="testNow()">▶ Nu testen</button><button class=red id=removeBtn onclick="removeOne()">Verwijder</button></div></dialog>
 <dialog id=phonesDlg><div class="row spread"><h2>Bedien met je telefoon</h2><button onclick="phonesDlg.close()">✕</button></div><p class=bar>Gebruik alleen je eigen vertrouwde wifi. De verbinding is lokaal via HTTP en niet versleuteld. Iedereen met de link op je netwerk kan je wekker bedienen.</p><div id=pair><p>Scan met de camera en bewaar de pagina als favoriet.</p><img id=qr alt="QR-code"><p id=phoneLink></p></div><button id=pairBtn class="green bar" onclick="pairPhone()"></button><p id=pairErr></p></dialog>
-<section id=player aria-label="Speler op de Lenovo"><div class=grow style="min-width:0"><small>OP DE LENOVO</small><div id=live aria-live=polite>Gereed</div></div>
+<section id=player aria-label="Speler op de Lenovo"><span id="versionBadge" aria-label="Geïnstalleerde versie">Morgen v1.1.0</span><div class=grow style="min-width:0"><small>OP DE LENOVO</small><div id=live aria-live=polite>Gereed</div></div>
 <select id=quick aria-label="Direct afspelen"><option value=news>Laatste nieuws</option><option value=reflection>Overdenking</option><option value=pod>Bijbelpodcast</option><option value=radio>Groot Nieuws Radio</option><option value=music>Spotify hervatten</option></select>
 <button id=playNow onclick="quickPlay()">▶ Speel</button><button class=halt onclick="act('/stop')">■ Stop</button></section>
 <script>
