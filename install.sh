@@ -3,18 +3,20 @@ set -euo pipefail
 src=$(cd "$(dirname "$0")" && pwd)
 if [ "$EUID" = 0 ]; then echo "Start zonder sudo als aangemelde gebruiker."; exit 1; fi
 sudo apt-get update
-sudo apt-get install -y python3 mpv espeak-ng playerctl curl
+sudo apt-get install -y python3 mpv espeak-ng playerctl curl python3-qrcode python3-pil
 dir="$HOME/.local/share/wake-up-spotify"
 mkdir -p "$dir" "$HOME/.config/systemd/user" "$HOME/.local/share/applications"
 cd "$dir"
 cp "$src/wekker.py" wekker.new
 python3 -m py_compile wekker.new
+python3 -m py_compile "$src/agenda.py"
+cp "$src/agenda.py" "$src/week.html" .
 mv wekker.new wekker.py
 cat > "$HOME/.config/systemd/user/wekker.service" <<'EOF'
 [Unit]
 Description=Ochtendwekker
 [Service]
-ExecStart=/usr/bin/python3 "%h/.local/share/wake-up-spotify/wekker.py"
+ExecStart=/usr/bin/python3 "%h/.local/share/wake-up-spotify/agenda.py"
 Restart=on-failure
 RestartSec=5
 [Install]
