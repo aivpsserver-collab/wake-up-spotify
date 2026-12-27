@@ -51,22 +51,22 @@ dialog{background:#17191b}dialog::backdrop{background:#000b}input[type=checkbox]
 .album strong,.album small{display:block;padding:0 13px}.album strong{margin:11px 0 3px;font-size:16px}.album small{padding-bottom:12px;font-weight:450}
 @media(max-width:1150px){#palette{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:760px){#shelf{grid-template-columns:repeat(2,1fr);gap:10px}.art{aspect-ratio:2;padding:8px}.art i{width:32px;height:32px;font-size:14px}.album strong{font-size:14px}.album small{font-size:12px}#palette{grid-template-columns:repeat(2,1fr)}.hero{padding:18px}.hero h1{max-width:98%}.hero svg{opacity:.42}.brand{font-size:24px}button{padding:10px 12px}.hero p{font-size:14px}.chip:before{min-width:32px;height:34px;font-size:18px}.dayhead{font-size:17px}}
-</style>
+.file{--accent:#12bba9}#fileChoice{min-width:0}#legacy{padding:12px;background:#523c18;border-radius:12px;margin:12px 0}</style>
 <main><header><div class=brand><b>☀</b> Morgen</div><div class=row><button id=phoneBtn onclick="phones()">Telefoon &amp; DNS</button><button id=power onclick="togglePlan()">Agenda</button></div></header>
 <section class=hero><svg viewBox="0 0 480 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs><linearGradient id="glow" x2="1" y2="1"><stop stop-color="#7af6a0"/><stop offset="1" stop-color="#098364"/></linearGradient><pattern id="rings" width="100%" height="100%"></pattern></defs><g transform="translate(321 132)"><circle r="167" fill="#103228" stroke="#69ec97" stroke-width="2"/><circle r="75" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="79" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="83" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="87" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="91" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="95" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="99" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="103" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="107" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="111" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="115" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="119" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="123" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="127" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="131" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="135" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="139" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="143" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="147" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="151" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="155" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="159" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="163" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="71" fill="url(#glow)"/><circle r="13" fill="#143a30"/><path d="M-145 -83L-70 -25A75 75 0 0 1 -21 -72L-32 -164Z" fill="#a5ffb7" opacity=".16"/></g></svg>
 <small id=clock>MIJN WEEK</small><h1 id=next>Even laden…</h1><div class=row><p id=status>Gereed</p><button onclick="act('/stop')">■ Stop</button></div></section>
-<div id=collection><h2>Direct luisteren</h2><button onclick="edit('music',selected,null,true)">☾ Slaaptimer</button></div><div id=shelf></div>
-<div class="row spread"><h2>Mijn week</h2><div class=row><button onclick="example()">☀ Voorbeeldmorgen</button><button class=green onclick="edit('music',selected)">＋ Toevoegen</button></div></div>
+<div class="row spread"><button id=openMusic class=green onclick="openMusic()">♫ Zoeken &amp; favorieten</button><button onclick="edit('file',selected)">Eigen muziek</button></div>
+<p id=legacy hidden>Je oude Spotify-blokken zijn bewaard. Op die tijden klinkt nu een wekstem. Tik op een blok om eigen muziek of radio te kiezen. Automatisch hervatten van Spotify staat uit.</p>
+<div id=collection><h2>Direct luisteren</h2><button onclick="edit('reflection',selected,null,true)">☾ Slaaptimer</button></div><div id=shelf></div>
+<div class="row spread"><h2>Mijn week</h2><div class=row><button onclick="example()">☀ Voorbeeldmorgen</button><button class=green onclick="edit('file',selected)">＋ Toevoegen</button></div></div>
 <div class="row bar" id=palette></div><p class=hint id=help>Sleep een blok naar een dag of tik erop. Iedere week herhaalt zich automatisch.</p>
 <div id=copybar class="row bar"><select aria-label="Kopieer van" id=from></select> → <select aria-label="Kopieer naar" id=to></select><button onclick="copyDay()">Dag kopiëren</button></div><div class="tabs bar" id=tabs></div><div class=grid id=grid></div>
-<footer class="row spread"><small>Het volgende blok stopt het vorige. Alle tijden volgen de laptop.</small><button onclick="edit('music',selected,null,true)">☾ Slaaptimer</button></footer>
+<footer class="row spread"><small>Het volgende blok stopt het vorige. Alle tijden volgen de laptop.</small><button onclick="edit('reflection',selected,null,true)">☾ Slaaptimer</button></footer>
 </main><div id=toast hidden></div>
 <dialog id=editor><div class="row spread"><h2 id=heading>Moment plannen</h2><button onclick="editor.close()">✕</button></div>
 <label>Wat wil je horen?<select id=kind onchange="fields()"></select></label>
-<div id=musicFields><label>Zoek een nummer of artiest<input id=query placeholder="Bijv. Sela of Opwekking"></label>
-<div class=row><button onclick="searchMusic()">Zoek op Spotify ↗</button><button onclick="current()">Neem huidig nummer</button></div>
-<small>Kopieer via Delen de Spotify-link. Of speel een nummer op de Lenovo en neem het hier over.</small>
-<input id=url placeholder="Plak Spotify-link of laat leeg voor hervatten"></div>
+<div id=musicFields hidden><p>Dit oude Spotify-blok gebruikt nu de wekstem. Kies hierboven een andere bron om het te vervangen.</p><input type=hidden id=query><input type=hidden id=url></div>
+<div id=fileFields hidden><label>Bestand op de Lenovo<select id=fileChoice></select></label><small>Zet MP3, WAV, FLAC, M4A, OGG, OPUS of AAC in de map Muziek of Music op je Lenovo.</small><button onclick="library()">Lijst vernieuwen</button></div>
 <div id=podFields><label>Volgende dag van de Bijbelpodcast<input type=number min=1 max=730 id=episode></label><small>Geldt voor alle dagen. Alleen een volledig afgespeelde wekaflevering telt mee.</small></div>
 <div id=voiceFields><label>Voorlezen<textarea id=words rows=3 maxlength=900></textarea></label></div>
 <p class=hint id=info></p>
@@ -75,7 +75,7 @@ dialog{background:#17191b}dialog::backdrop{background:#000b}input[type=checkbox]
 <div class=row><button onclick="pick([0,1,2,3,4])">Werkdagen</button><button onclick="pick([0,1,2,3,4,5,6])">Elke dag</button></div>
 <p id=err></p><div class="row bar"><button class="green grow" onclick="commit()">Opslaan</button><button id=testBtn onclick="testNow()">▶ Nu testen</button><button class=red id=removeBtn onclick="removeOne()">Verwijder</button></div></dialog>
 <dialog id=phonesDlg><div class="row spread"><h2>Bedien met je telefoon</h2><button onclick="phonesDlg.close()">✕</button></div><p class=bar>Gebruik alleen je eigen vertrouwde wifi. De verbinding is lokaal via HTTP en niet versleuteld. Iedereen met de link op je netwerk kan je wekker bedienen.</p><div id=dnsDetails>Netwerk controleren…</div><button onclick="phones()">Opnieuw controleren</button><div id=pair><p>Scan met de camera en bewaar de pagina als favoriet.</p><img id=qr alt="QR-code"><p id=phoneLink></p><button id=switchQr onclick="showQr(!rawQr)">IP-link tonen</button></div><button id=pairBtn class="green bar" onclick="pairPhone()"></button><p id=pairErr></p></dialog>
-<section id=player aria-label="Speler op de Lenovo"><span id="versionBadge" aria-label="Geïnstalleerde versie">Morgen v1.2.0</span><div class=grow style="min-width:0"><small>OP DE LENOVO</small><div id=live aria-live=polite>Gereed</div></div>
+<section id=player aria-label="Speler op de Lenovo"><span id="versionBadge" aria-label="Geïnstalleerde versie">Morgen v1.3.0</span><div class=grow style="min-width:0"><small>OP DE LENOVO <span id=countdown></span></small><div id=live aria-live=polite>Gereed</div></div>
 <select id=quick aria-label="Direct afspelen"><option value=news>Laatste nieuws</option><option value=reflection>Overdenking</option><option value=pod>Bijbelpodcast</option><option value=radio>Groot Nieuws Radio</option><option value=music>Spotify hervatten</option></select>
 <button id=playNow onclick="quickPlay()">▶︎ Speel</button><button class=halt onclick="act('/stop')">■ Stop</button></section>
 <script>
@@ -84,7 +84,7 @@ async function quickPlay(){
  try{await api('/quick',{kind:$('quick').value});$('live').textContent=(await api('/status')).status}
  finally{$('playNow').disabled=false}
 }
-const $=id=>document.getElementById(id),admin='LOCALKEY',key=admin||location.hash.slice(1),days=['Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag','Zondag'],names={news:'◉ Laatste nieuws',music:'♫ Spotify',reflection:'◈ Overdenking',radio:'◉ Groot Nieuws Radio',pod:'▤ Bijbelpodcast',voice:'✦ Voorlezen',stop:'■ Stop',old:'Mijn oude wekker'}
+const $=id=>document.getElementById(id),admin='LOCALKEY',key=admin||location.hash.slice(1),days=['Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag','Zondag'],names={file:'♫ Eigen muziek',news:'◉ Laatste nieuws',music:'Wekstem (voorheen Spotify)',reflection:'◈ Overdenking',radio:'◉ Groot Nieuws Radio',pod:'▤ Bijbelpodcast',voice:'✦ Voorlezen',stop:'■ Stop',old:'Mijn oude wekker'}
 let plan,link='',today=(new Date().getDay()+6)%7,selected=today,idx=-1,drag,tm,now='',sleepMode=false
 function msg(t){$('toast').hidden=false;$('toast').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,4200)}
 async function api(path,data={}){
@@ -95,12 +95,13 @@ async function api(path,data={}){
 window.onunhandledrejection=e=>{msg(e.reason.message);$('err').textContent=e.reason.message}
 function button(t,cls,fn){let b=document.createElement('button');b.textContent=t;b.className=cls;b.onclick=fn;return b}
 function draggable(b,x){b.draggable=true;b.ondragstart=e=>{drag=x;e.dataTransfer.setData('text/plain',JSON.stringify(x))};b.ondragend=()=>drag=null}
-function caption(e){return e.title||names[e.kind]}
+function caption(e){if(e.kind==="music")return "Wekstem · "+(e.title||"oud blok");return e.title||names[e.kind]}
 function upcoming(){
  let next=plan.events.map(e=>({e,n:((e.d-today+7)%7)+(e.d===today&&e.at<=now?7:0)})).sort((a,b)=>a.n-b.n||a.e.at.localeCompare(b.e.at))[0]
  $('next').textContent=!plan.on?'Agenda staat uit':!next?'Plan je eerste ochtend':(next.n===0?'Vandaag':next.n===1?'Morgen':days[next.e.d])+' '+next.e.at+' · '+caption(next.e)
 }
 function render(){
+ $('legacy').hidden=!plan.events.some(e=>e.kind==='music'||e.resume||e.kind==='old')
  $('power').textContent=plan.on?'● Agenda aan':'○ Agenda uit';$('power').className=plan.on?'on':''
  $('grid').replaceChildren();$('tabs').replaceChildren();upcoming()
  days.forEach((name,d)=>{
@@ -113,7 +114,7 @@ function render(){
  let b=button('','card '+e.kind,()=>edit(e.kind,d,i));let t=document.createElement('strong');t.textContent=e.at;b.append(t,caption(e))
  if(e.minutes){let s=document.createElement('span');s.textContent='☾ '+e.minutes+' min';b.append(s)}
  draggable(b,{k:e.kind,i});col.append(b)})
- col.append(button('＋','plus',()=>edit('music',d)));$('grid').append(col)
+ col.append(button('＋','plus',()=>edit('file',d)));$('grid').append(col)
  })
 }
 function load(x){plan=x.plan;link=x.link;render()}
@@ -124,27 +125,37 @@ async function save(events,on=plan.on,day=plan.day){
 async function togglePlan(){await save(plan.events,!plan.on)}
 function pick(ds){[...$('picks').querySelectorAll('input')].forEach((el,i)=>el.checked=ds.includes(i))}
 function fields(){
- let k=$('kind').value;for(let s of ['music','pod','voice'])$(s+'Fields').hidden=k!==s
- $('resumeBox').hidden=k!=='news';$('timerLabel').hidden=k==='stop';$('info').textContent=({news:'TalkRadio met ANP-nieuws. De nieuwste aflevering bij de start, maximaal 6 uur oud. Geplande herhalingen worden overgeslagen na volledig beluisteren.',radio:'Live radio. Kies 06:59 voor wat aanlooptijd vóór het nieuws.',reflection:'De laatst opgehaalde overdenking van Groot Nieuws Radio.',old:'Je bestaande instellingen blijven bewaard.',stop:'Stopt het actieve blok.'})[k]||''
+ let k=$('kind').value;for(let s of ['music','pod','voice','file'])$(s+'Fields').hidden=k!==s
+ $('resumeBox').hidden=true;if(k==='file')library(plan.events[idx]?.fileId);$('timerLabel').hidden=k==='stop';$('info').textContent=({news:'TalkRadio met ANP-nieuws. De nieuwste aflevering bij de start, maximaal 6 uur oud. Geplande herhalingen worden overgeslagen na volledig beluisteren.',radio:'Live radio. Kies 06:59 voor wat aanlooptijd vóór het nieuws.',reflection:'De laatst opgehaalde overdenking van Groot Nieuws Radio.',old:'Je bestaande instellingen blijven bewaard.',stop:'Stopt het actieve blok.'})[k]||''
 }
 function edit(k,d,i=null,sleep=false){
  selected=d;idx=i??-1;sleepMode=sleep;let e=plan.events[idx]
- $('heading').textContent=sleep?'Slaaptimer':e?'Moment aanpassen':'Moment plannen'
+ $('kind').querySelector('[value=music]').disabled=k!=='music';$('heading').textContent=sleep?'Slaaptimer':e?'Moment aanpassen':'Moment plannen'
  $('kind').value=k;$('kind').querySelector('[value=old]').disabled=k!=='old'
  $('at').value=e?.at||(sleep?'22:00':({news:'07:00',music:'06:30',reflection:'06:50',radio:'07:00',pod:'06:10',stop:'07:30'})[k]||'06:00')
  $('resumeMusic').checked=!!e?.resume;$('minutes').value=e?.minutes??(sleep?30:0);$('episode').value=plan.day
  $('url').value=e?.url||'';$('query').value=e?.title||'';$('words').value=e?.text||''
  $('testBtn').textContent=sleep?'▶ Start nu':'▶ Nu testen';$('removeBtn').hidden=!e;$('err').textContent='';pick([d]);fields();$('editor').showModal()
 }
-function searchMusic(){window.open('https://open.spotify.com/search/'+encodeURIComponent($('query').value),'_blank','noopener,noreferrer')}
-async function current(){let x=await api('/current');if(!x.url)throw Error('Speel eerst een nummer af in Spotify op de Lenovo.');$('url').value=x.url;$('query').value=x.title}
+function openMusic(){location.assign('/music'+(admin?'':location.hash))}
+async function library(id=$('fileChoice').value){
+ let sel=$('fileChoice');sel.replaceChildren(new Option('Laden…',''))
+ let files=await api('/music/library')
+ sel.replaceChildren(new Option(files.length?'Kies een bestand':'Nog geen audiobestanden',''))
+ for(let f of files)sel.add(new Option(f.title,f.id))
+ if(id)sel.value=id
+}
 function eventFor(d){
  let kind=$('kind').value,url=kind==='music'?$('url').value.trim():'',text=kind==='voice'?$('words').value.trim():''
  if(!$('at').value)throw Error('Kies een tijd.')
+ if(sleepMode&&kind!=='stop'&&!+$('minutes').value)throw Error('Kies een duur voor je slaaptimer.')
+ if(kind==='file'){
+ let sel=$('fileChoice');if(!sel.value)throw Error('Kies een audiobestand op de Lenovo.')
+ return {d,kind,url:'',text:'',fileId:sel.value,title:sel.selectedOptions[0].text,at:$('at').value,minutes:+$('minutes').value}
+ }
+ if(kind==='music')throw Error('Kies eerst een andere bron voor dit oude blok.')
  if(kind==='voice'&&!text)throw Error('Vul de tekst in.')
- if(url&&!/^https:\/\/open\.spotify\.com\/(intl-[a-z]+\/)?(track|album|playlist)\//.test(url))throw Error('Gebruik de Spotify-link van een nummer, album of playlist.')
- if(sleepMode&&kind!=='stop'&&!+$('minutes').value)throw Error('Kies een duur voor je slaaptimer.');if(kind==='music'&&!url&&$('query').value.trim())throw Error('Plak de link of neem het huidige nummer over.')
- return {d,kind,url,text,resume:kind==='news'&&$('resumeMusic').checked,at:$('at').value,title:kind==='music'?$('query').value.slice(0,100):'',minutes:kind==='stop'?0:+$('minutes').value}
+ return {d,kind,url,text,resume:false,at:$('at').value,title:kind==='music'?$('query').value.slice(0,100):'',minutes:kind==='stop'?0:+$('minutes').value}
 }
 async function commit(){
  let ds=[...$('picks').querySelectorAll('input')].flatMap((b,i)=>b.checked?[i]:[])
@@ -168,8 +179,8 @@ async function copyDay(){
 }
 async function example(){
  if(innerWidth>950)selected=+$('from').value;
- if(!confirm(days[selected]+' toevoegen? 06:30 Spotify hervatten, 06:50 overdenking, 07:00 live radio en 07:30 stoppen. Bestaande blokken blijven staan.'))return
- let a=[['music','06:30'],['reflection','06:50'],['radio','07:00'],['stop','07:30']].map(([kind,at])=>({kind,at,d:selected,title:'',text:'',url:'',minutes:0}))
+ if(!confirm(days[selected]+' toevoegen? 06:30 Bijbelpodcast, 06:50 overdenking, 07:00 live radio en 07:30 stoppen. Bestaande blokken blijven staan.'))return
+ let a=[['pod','06:30'],['reflection','06:50'],['radio','07:00'],['stop','07:30']].map(([kind,at])=>({kind,at,d:selected,title:'',text:'',url:'',minutes:0}))
  await save([...plan.events,...a]);if(!plan.on)msg('Voorbeeld klaar. Tik op Agenda uit om te activeren.')
 }
 let net,rawQr=false
@@ -195,14 +206,14 @@ async function phones(){
 }
 function collection(){
  let items=[
- ['music','Spotify','Hervat je muziek','#20854a','#a4ff91','<g transform="translate(192 89) rotate(-17)">'+[0,1,2,3,4,5,6].map((n)=>'<rect x="'+(n*15-52)+'" y="'+(-[25,46,74,55,33,66,21][n])+'" width="10" height="'+[50,92,148,110,66,132,42][n]+'" rx="5"/>').join('')+'</g>'],
+ ['music','Spotify','Zoeken en favorieten','#20854a','#a4ff91','<g transform="translate(192 89) rotate(-17)">'+[0,1,2,3,4,5,6].map((n)=>'<rect x="'+(n*15-52)+'" y="'+(-[25,46,74,55,33,66,21][n])+'" width="10" height="'+[50,92,148,110,66,132,42][n]+'" rx="5"/>').join('')+'</g>'],
  ['reflection','Overdenking','Groot Nieuws Radio','#8441a7','#ffc995','<circle cx="185" cy="58" r="42"/><path d="M0 94Q75 40 158 85T300 52V130H0" fill="#67316d"/><path d="M0 124Q120 44 300 112V130H0" fill="#381942"/>'],
  ['news','Laatste nieuws','TalkRadio · ANP','#1645a1','#7beaff','<g fill="none" stroke="#a9f6ff" stroke-width="3" transform="translate(195 76) rotate(25)"><circle r="67"/><ellipse rx="39" ry="67"/><path d="M0 -67V67M-67 0H67M-59 -32H59M-59 32H59"/></g>'],
  ['radio','Live radio','Groot Nieuws Radio','#b53320','#ffce68','<g transform="translate(200 66)"><circle r="12"/>'+[25,43,61,79,97].map(r=>'<circle r="'+r+'" fill="none" stroke="#ffcb82" stroke-width="7"/>').join('')+'</g>']]
  for(let [k,title,sub,bg,fg,art] of items){
- let b=button('','album',()=>{$('quick').value=k;quickPlay()})
+ let b=button('','album',()=>{if(k==='music')return openMusic();$('quick').value=k;quickPlay()})
  b.innerHTML='<div class="art" style="background:linear-gradient(115deg,'+bg+', #111a)"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice" fill="'+fg+'" aria-hidden="true">'+art+'</svg><i><span style="display:block;border-left:13px solid #082c18;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px"></span></i></div><strong>'+title+'</strong><small>'+sub+'</small>'
- draggable(b,{k});$('shelf').append(b)
+ if(k!=='music')draggable(b,{k});$('shelf').append(b)
  }
 }
 async function versionCheck(){
@@ -215,11 +226,11 @@ async function init(){
  $('to').add(new Option('Werkdagen',7));$('from').value=today;$('to').value=(today+1)%7
  $('phoneBtn').hidden=!admin
  for(let [k,n] of Object.entries(names)){
- $('kind').add(new Option(n,k));if(k==='old')continue
+ $('kind').add(new Option(n,k));if(k==='music')$('kind').lastChild.hidden=true;if(k==='old'||k==='music')continue
  let b=button(n,'chip '+k,()=>edit(k,selected));b.dataset.icon=n.split(' ')[0];b.textContent=n.slice(n.indexOf(' ')+1);draggable(b,{k});$('palette').append(b)}
  days.forEach(d=>{let l=document.createElement('label');l.innerHTML='<input type=checkbox>'+d.slice(0,2);$('picks').append(l)})
  load(await api('/load'))
- async function tick(){try{let x=await api('/status');now=x.now;$('clock').textContent=days[x.today].toUpperCase()+'  ·  '+now;$('live').textContent=$('status').textContent=x.status
+ async function tick(){try{let x=await api('/status');now=x.now;$('countdown').textContent=x.remaining?' · ☾ '+Math.floor(x.remaining/60)+'m '+x.remaining%60+'s':'';$('clock').textContent=days[x.today].toUpperCase()+'  ·  '+now;$('live').textContent=$('status').textContent=x.status
  if(today!==x.today){today=x.today;render()}
  if(x.rev!==plan.rev&&!$('editor').open)load(await api('/load'));upcoming()}catch(e){$('live').textContent=$('status').textContent='Geen verbinding met de Lenovo'}}
  await tick();setInterval(tick,2500)
