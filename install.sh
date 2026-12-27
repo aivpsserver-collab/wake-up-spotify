@@ -3,7 +3,8 @@ set -euo pipefail
 src=$(cd "$(dirname "$0")" && pwd)
 if [ "$EUID" = 0 ]; then echo "Start zonder sudo als aangemelde gebruiker."; exit 1; fi
 sudo apt-get update
-sudo apt-get install -y python3 mpv espeak-ng playerctl curl python3-qrcode python3-pil
+sudo apt-get install -y python3 mpv espeak-ng playerctl curl python3-qrcode python3-pil avahi-daemon avahi-utils libnss-mdns
+sudo systemctl enable --now avahi-daemon || echo "mDNS niet actief. IP-toegang blijft beschikbaar."
 dir="$HOME/.local/share/wake-up-spotify"
 mkdir -p "$dir" "$HOME/.config/systemd/user" "$HOME/.local/share/applications"
 cd "$dir"
@@ -30,16 +31,16 @@ cat > "$HOME/.local/share/applications/wekker.desktop" <<'EOF'
 Type=Application
 Name=Ochtendwekker
 Icon=alarm
-Exec=xdg-open http://127.0.0.1:8765
+Exec=xdg-open http://localhost:8765
 Categories=Utility;
 EOF
 systemctl --user daemon-reload
 systemctl --user enable wekker.service
 systemctl --user restart wekker.service
 for i in {1..15}; do
- if curl -fs http://127.0.0.1:8765/status >/dev/null; then
- echo "Open http://127.0.0.1:8765"
- xdg-open http://127.0.0.1:8765 || true
+ if curl --noproxy "*" -fs http://127.0.0.1:8765/version >/dev/null; then
+ echo "Open http://localhost:8765"
+ xdg-open "http://localhost:8765/?update=$(date +%s)" || true
  if read -r -p "Spotify installeren en automatisch starten bij aanmelden? [j/N] " antwoord && [[ "$antwoord" =~ ^[JjYy] ]]; then
  bash "$src/spotify.sh"
  fi
