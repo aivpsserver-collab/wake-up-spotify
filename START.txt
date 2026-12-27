@@ -1,0 +1,9 @@
+Pak de zip uit. Open een terminal in de map met install.sh en typ bash install.sh
+Kies j voor Spotify. Log in, speel iets op de Lenovo, pauzeer en laat Spotify open.
+Open http://127.0.0.1:8765 of Ochtendwekker via het menu. Test eerst Stem.
+Kies vandaag, een tijd twee minuten vooruit, Wekker aan en Opslaan.
+Laat de laptop aangemeld en wakker. Zet slaapstand op netstroom op Nooit.
+Een nieuwe versie installeren gaat op dezelfde manier. Je instellingen blijven behouden.
+Diagnose via journalctl --user -u wekker.service -n 30
+Uitschakelen via systemctl --user disable --now wekker.service
+Spotify automatisch starten uitzetten via Xubuntu Sessie en opstart.
