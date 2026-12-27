@@ -66,6 +66,9 @@ def remaining():
     return max(0,int(deadline-time.monotonic()+.99))
 def launch(e,scheduled=False):
     global deadline
+    if not muziek.quiet_browser():
+        w.status='Pauzeer eerst de browserspeler.'
+        return
     if e['kind']=='stop':
         with w.lock: w.stop()
         return
@@ -220,11 +223,23 @@ class Web(BaseHTTPRequestHandler):
             if not 0<n<600000: raise ValueError()
             x=json.loads(self.rfile.read(n))
             admin=self.server is not mobile
+            if self.path=='/music/control':
+                try:
+                    with w.lock:
+                        if x['action']!='pause':
+                            if not muziek.player_state()['ready']: raise muziek.Message('Activeer eerst de speler op de Lenovo.')
+                            w.stop()
+                            if w.worker and w.worker.is_alive(): raise muziek.Message('Wacht tot de vorige bron is gestopt.')
+                        return self.reply(muziek.control(x['action'],x.get('url')))
+                except muziek.Message as err: return self.reply(str(err),code=400)
             if self.path.startswith('/music/'):
                 try: return self.reply(muziek.api(self.path,x,admin))
                 except muziek.Message as err: return self.reply(str(err),code=400)
             if self.path=='/network' and admin: return self.reply(dnsinfo())
-            if self.path=='/status': return self.reply(dict(status=w.status,remaining=remaining(),rev=state['rev'], today=datetime.datetime.now().weekday(),now=datetime.datetime.now().strftime('%H:%M')))
+            if self.path=='/status':
+                player=muziek.player_state()
+                label=('Spotify · '+player['title']) if player['playing'] else w.status
+                return self.reply(dict(status=label,remaining=remaining(),rev=state['rev'], today=datetime.datetime.now().weekday(),now=datetime.datetime.now().strftime('%H:%M')))
             if self.path=='/save':
                 validate(x)
                 with gate:
@@ -235,13 +250,15 @@ class Web(BaseHTTPRequestHandler):
                     if not x['on']: w.cancel.set()
             elif self.path=='/test':
                 check(x)
+                if x['kind']=='music': return self.reply('Gebruik de browserspeler op de muziekpagina.',code=400)
                 launch(x)
             elif self.path=='/stop':
+                muziek.quiet_browser()
                 with w.lock:
                     w.cancel.set()
                     if not w.worker or not w.worker.is_alive(): w.status='Gestopt'
             elif self.path=='/quick':
-                if x['kind'] not in ('news','reflection','radio','music','pod'): raise ValueError()
+                if x['kind'] not in ('news','reflection','radio','pod'): raise ValueError()
                 launch(dict(kind=x['kind'],url='',text='',minutes=0))
             elif self.path=='/phone' and admin: phone(x['on'])
             elif self.path=='/qr' and admin and mobile:
@@ -249,9 +266,6 @@ class Web(BaseHTTPRequestHandler):
                 png=io.BytesIO()
                 qrcode.make(link(bool(x.get("raw")))).save(png,format='PNG')
                 return self.reply(base64.b64encode(png.getvalue()).decode())
-            elif self.path=='/current':
-                url=(w.spotify('metadata','xesam:url') or b'').decode()
-                return self.reply(dict(url=re.sub(r'^spotify:track:', 'https://open.spotify.com/track/',url),title=(w.spotify('metadata','xesam:title') or b'').decode()))
             elif self.path!='/load': raise ValueError()
             self.reply(dict(plan=state,link=link() if admin else ''))
         except Exception: self.reply('Controleer tijd, Spotify-link of netwerkverbinding.',code=400)
