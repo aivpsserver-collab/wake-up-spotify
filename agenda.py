@@ -45,6 +45,7 @@ def check(e):
     require(e['kind'] in ('spot','spotstop','file','music','radio','news','pod','reflection','voice','stop','old'))
     require(all(isinstance(e[k],str) and len(e[k])<=n for k,n in [('title',100),('url',500),('text',900)]))
     require(type(e['minutes']) is int and 0<=e['minutes']<=480)
+    require(type(e.get('autoPlay',False)) is bool)
     if e['kind']=='file': require(re.fullmatch('[a-f0-9]{64}',e['fileId']))
     if e['kind']=='voice': require(e['text'].strip())
     if e['url']: require(re.fullmatch(r'https://open\.spotify\.com/(?:intl-[a-z]+/)?(?:track|album|playlist)/[A-Za-z0-9]+(?:\?[^ ]*)?',e['url']))
@@ -111,7 +112,16 @@ def launch_locked(e,scheduled):
         pause_music()
         return
     if e['kind']=='spot':
-        w.status='Spotify staat klaar · tik op Start in de agenda'
+        if scheduled and e.get('autoPlay') is True:
+            try:
+                control_music(dict(action='play',url=e['url'],minutes=e['minutes']))
+                w.status='Spotify · start aangevraagd'
+            except muziek.Message as err:
+                w.status='Spotify niet gestart · '+str(err)
+            except Exception:
+                w.status='Spotify niet gestart · controleer de verbinding en koppeling.'
+        else:
+            w.status='Spotify staat klaar · tik op Start in de agenda'
         return
     with w.lock:
         clear_music_timer()
@@ -282,15 +292,18 @@ class Web(BaseHTTPRequestHandler):
             if self.path=='/status':
                 player=muziek.player_state()
                 label=('Spotify · '+player['title']) if player['playing'] else w.status
-                return self.reply(dict(status=label,remaining=remaining(),rev=state['rev'], today=datetime.datetime.now().weekday(),now=datetime.datetime.now().strftime('%H:%M')))
+                return self.reply(dict(status=label,spotifyReady=player['ready'],remaining=remaining(),rev=state['rev'], today=datetime.datetime.now().weekday(),now=datetime.datetime.now().strftime('%H:%M')))
             if self.path=='/save':
                 validate(x)
                 with gate:
                     if state['rev']!=x['rev']: return self.reply('Ververs eerst de pagina. De planning is gewijzigd.',code=409)
                     x['rev']+=1
                     save(x)
+                    disabled=state['on'] and not x['on']
                     state=x
-                    if not x['on']: w.cancel.set()
+                if disabled:
+                    w.cancel.set()
+                    if music_timer: pause_music(music_timer)
             elif self.path=='/test':
                 check(x)
                 if x['kind']=='music': return self.reply('Gebruik de browserspeler op de muziekpagina.',code=400)
