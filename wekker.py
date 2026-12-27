@@ -129,7 +129,16 @@ def play(c,event):
                         finally: lock.release()
                         break
             if event.is_set(): return
-        if c['source']=='news':
+        if c['source']=='local':
+            import muziek
+            path=muziek.files().get(c['fileId'])
+            if not path:
+                status='Bestand ontbreekt in Muziek of Music.'
+                if c.get('scheduled'): speak('Goedemorgen. Tijd om op te staan.')
+                return
+            status='Eigen muziek · '+path.stem
+            if not run('mpv','--no-config','--no-video','--',str(path)): raise RuntimeError()
+        elif c['source']=='news':
             status='Laatste nieuws ophalen…'
             try: stamp,when,url=read_news()
             except Exception:
