@@ -1,0 +1,46 @@
+#!/bin/bash
+set -euo pipefail
+src=$(cd "$(dirname "$0")" && pwd)
+if [ "$EUID" = 0 ]; then echo "Start zonder sudo als aangemelde gebruiker."; exit 1; fi
+sudo apt-get update
+sudo apt-get install -y python3 mpv espeak-ng playerctl curl
+dir="$HOME/.local/share/wake-up-spotify"
+mkdir -p "$dir" "$HOME/.config/systemd/user" "$HOME/.local/share/applications"
+cd "$dir"
+cp "$src/wekker.py" wekker.new
+python3 -m py_compile wekker.new
+mv wekker.new wekker.py
+cat > "$HOME/.config/systemd/user/wekker.service" <<'EOF'
+[Unit]
+Description=Ochtendwekker
+[Service]
+ExecStart=/usr/bin/python3 "%h/.local/share/wake-up-spotify/wekker.py"
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=default.target
+EOF
+cat > "$HOME/.local/share/applications/wekker.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Ochtendwekker
+Icon=alarm
+Exec=xdg-open http://127.0.0.1:8765
+Categories=Utility;
+EOF
+systemctl --user daemon-reload
+systemctl --user enable wekker.service
+systemctl --user restart wekker.service
+for i in {1..15}; do
+ if curl -fs http://127.0.0.1:8765/status >/dev/null; then
+ echo "Open http://127.0.0.1:8765"
+ xdg-open http://127.0.0.1:8765 || true
+ if read -r -p "Spotify installeren en automatisch starten bij aanmelden? [j/N] " antwoord && [[ "$antwoord" =~ ^[JjYy] ]]; then
+ bash "$src/spotify.sh"
+ fi
+ exit 0
+ fi
+ sleep 1
+done
+journalctl --user -u wekker.service -n 15 --no-pager
+exit 1
