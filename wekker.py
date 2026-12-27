@@ -59,11 +59,41 @@ def spotify(*args):
         p=sp.run(['playerctl','-p','spotify',*args],capture_output=True,timeout=4)
         return p.stdout.strip() if not p.returncode else None
     except (OSError,sp.TimeoutExpired): return None
+news_feed='https://www.omnycontent.com/d/playlist/eda304ce-6d49-41e5-960f-b495008e1fcd/572b846d-97dc-4fda-8c84-b49d010d3b3c/f19b725d-5207-469a-a8ef-b49d010d3b49/podcast.rss'
+def latest_news(data):
+    from email.utils import parsedate_to_datetime
+    from zoneinfo import ZoneInfo
+    options=[]
+    for item in ET.fromstring(data).findall('channel/item'):
+        enc=item.find('enclosure')
+        if enc is None: continue
+        url=enc.get('url','')
+        if not url.startswith('https://traffic.omny.fm/'): continue
+        try: published=parsedate_to_datetime(item.findtext('pubDate')).timestamp()
+        except (ValueError,TypeError,OverflowError): continue
+        if -300<=time.time()-published<=6*3600: options.append((published,url))
+    if not options: raise ValueError('Geen recent bulletin')
+    stamp,url=max(options)
+    when=datetime.datetime.fromtimestamp(stamp,ZoneInfo('Europe/Amsterdam'))
+    return str(int(stamp)),when.strftime('%d-%m %H:%M'),url
+def read_news():
+    with urllib.request.urlopen(news_feed,timeout=6) as res:
+        return latest_news(res.read(2000000))
+def quiet_spotify():
+    if spotify('status')==b'Playing':
+        spotify('pause')
+        return spotify('status') in (b'Paused',b'Stopped')
+    return True
 def play(c,event):
     global status
     def run(*cmd):
+        if event.is_set(): return False
         with sp.Popen(cmd) as p:
+            next_check=time.monotonic()+1
             while p.poll() is None:
+                if time.monotonic()>=next_check:
+                    if not quiet_spotify(): event.set()
+                    next_check=time.monotonic()+2
                 if event.wait(.15):
                     p.terminate()
                     try: p.wait(2)
@@ -74,6 +104,11 @@ def play(c,event):
         return run('espeak-ng','-v','nl','-s','145','--',msg)
     try:
         status='Wekker actief'
+        if c['source']!='Spotify' or c['verse'] or c.get('pod'):
+            if not quiet_spotify():
+                status='Pauzeer Spotify op de Lenovo en probeer opnieuw.'
+                return
+        if event.is_set(): return
         if c['verse'] and not speak(c['verse']) and not event.is_set(): raise RuntimeError()
         if event.is_set(): return
         if c.get('pod'):
@@ -94,7 +129,29 @@ def play(c,event):
                         finally: lock.release()
                         break
             if event.is_set(): return
-        if c['source']=='reflection':
+        if c['source']=='news':
+            status='Laatste nieuws ophalen…'
+            try: stamp,when,url=read_news()
+            except Exception:
+                status='Geen recent nieuws beschikbaar. Controleer internet.'
+                return
+            if event.is_set(): return
+            marker=folder/'last-news'
+            if c.get('scheduled') and marker.exists() and marker.read_text()==stamp:
+                status='Al beluisterd · '+when
+                return
+            status='TalkRadio · ANP-nieuws · '+when
+            if not run('mpv','--no-config','--no-video','--network-timeout=12',url):
+                status='Gestopt' if event.is_set() else 'Nieuws kon niet starten'
+                return
+            if not event.is_set():
+                marker.write_text(stamp)
+                if c.get('resume') and not event.is_set():
+                    play(dict(source='Spotify',verse='',url='',scheduled=False),event)
+                    return
+                status='Nieuws beluisterd · '+when
+                return
+        elif c['source']=='reflection':
             title,url=json.loads((folder/'reflection.json').read_text())
             status='Overdenking · '+title
             if not run('mpv','--no-config','--no-video','--network-timeout=12',url): raise RuntimeError()
@@ -106,7 +163,9 @@ def play(c,event):
             status='Spotify verbinden…'
             if c['url']:
                 if spotify('open',c['url']) is None: raise RuntimeError()
-                if event.wait(2): return
+                if event.wait(2):
+                    spotify('pause')
+                    return
             try:
                 spotify('play')
                 for i in range(12):
@@ -122,7 +181,7 @@ def play(c,event):
             status='Gestopt'
             return
         status='Afspelen mislukt. Controleer geluid, internet of Spotify.'
-        if not event.is_set():
+        if c.get('scheduled') and not event.is_set() and quiet_spotify():
             try: speak('Goedemorgen. Tijd om op te staan.')
             except OSError: pass
 def stop():
