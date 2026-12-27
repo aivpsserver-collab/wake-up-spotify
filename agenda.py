@@ -42,7 +42,7 @@ def require(ok):
 def check(e):
     require(type(e['d']) is int and 0<=e['d']<7)
     require(re.fullmatch(r'([01]\d|2[0-3]):[0-5]\d',e['at']))
-    require(e['kind'] in ('file','music','radio','news','pod','reflection','voice','stop','old'))
+    require(e['kind'] in ('spot','spotstop','file','music','radio','news','pod','reflection','voice','stop','old'))
     require(all(isinstance(e[k],str) and len(e[k])<=n for k,n in [('title',100),('url',500),('text',900)]))
     require(type(e['minutes']) is int and 0<=e['minutes']<=480)
     if e['kind']=='file': require(re.fullmatch('[a-f0-9]{64}',e['fileId']))
@@ -61,11 +61,60 @@ def advance(c,items,number):
             save(state)
 w.advance=advance
 deadline=0
+music_timer=None
+music_end=0
+def clear_music_timer():
+    global music_timer,music_end
+    if music_timer: music_timer.cancel()
+    music_timer=None
+    music_end=0
+def pause_music(timer=None):
+    with w.lock:
+        if timer is not None and timer is not music_timer: return
+        clear_music_timer()
+        try:
+            if not muziek.player_state()['ready']:
+                w.status='Spotify-speler niet bereikbaar. Controleer het afspelen.'
+                return
+            muziek.control('pause')
+            if not w.worker or not w.worker.is_alive(): w.status='Spotify gestopt'
+        except muziek.Message as err: w.status=str(err)
+def control_music(x):
+    global music_timer,music_end
+    with w.lock:
+        minutes=x.get('minutes',0)
+        if type(minutes)!=int or not 0<=minutes<=480: raise muziek.Message('Ongeldige speelduur.')
+        if x['action']!='pause':
+            if not muziek.player_state()['ready']: raise muziek.Message('Activeer eerst de speler op de Lenovo.')
+            w.stop()
+            if w.worker and w.worker.is_alive(): raise muziek.Message('Wacht tot de vorige bron is gestopt.')
+        result=muziek.control(x['action'],x.get('url') or None)
+        if x['action'] not in ('next','previous'):
+            clear_music_timer()
+            if minutes and x['action']=='play':
+                music_end=time.monotonic()+minutes*60
+                task=threading.Timer(minutes*60,lambda:pause_music(task))
+                music_timer=task
+                task.daemon=True
+                task.start()
+        return result
 def remaining():
+    if music_end: return max(0,int(music_end-time.monotonic()+.99))
     if not w.worker or not w.worker.is_alive() or w.cancel.is_set(): return 0
     return max(0,int(deadline-time.monotonic()+.99))
 def launch(e,scheduled=False):
+    with w.lock:
+        return launch_locked(e,scheduled)
+def launch_locked(e,scheduled):
     global deadline
+    if e['kind']=='spotstop':
+        pause_music()
+        return
+    if e['kind']=='spot':
+        w.status='Spotify staat klaar · tik op Start in de agenda'
+        return
+    with w.lock:
+        clear_music_timer()
     if not muziek.quiet_browser():
         w.status='Pauzeer eerst de browserspeler.'
         return
@@ -224,13 +273,7 @@ class Web(BaseHTTPRequestHandler):
             x=json.loads(self.rfile.read(n))
             admin=self.server is not mobile
             if self.path=='/music/control':
-                try:
-                    with w.lock:
-                        if x['action']!='pause':
-                            if not muziek.player_state()['ready']: raise muziek.Message('Activeer eerst de speler op de Lenovo.')
-                            w.stop()
-                            if w.worker and w.worker.is_alive(): raise muziek.Message('Wacht tot de vorige bron is gestopt.')
-                        return self.reply(muziek.control(x['action'],x.get('url')))
+                try: return self.reply(control_music(x))
                 except muziek.Message as err: return self.reply(str(err),code=400)
             if self.path.startswith('/music/'):
                 try: return self.reply(muziek.api(self.path,x,admin))
@@ -253,8 +296,9 @@ class Web(BaseHTTPRequestHandler):
                 if x['kind']=='music': return self.reply('Gebruik de browserspeler op de muziekpagina.',code=400)
                 launch(x)
             elif self.path=='/stop':
-                muziek.quiet_browser()
                 with w.lock:
+                    clear_music_timer()
+                    muziek.quiet_browser()
                     w.cancel.set()
                     if not w.worker or not w.worker.is_alive(): w.status='Gestopt'
             elif self.path=='/quick':
