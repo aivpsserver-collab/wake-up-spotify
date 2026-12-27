@@ -85,7 +85,7 @@ def play(c,event):
             status=title
             if not run('mpv','--no-config','--no-video','--network-timeout=12',url): raise RuntimeError()
             if event.is_set(): return
-            if c is cfg:
+            if c is cfg or c.get('scheduled'):
                 # The scheduler owns the lock during stop. Never block cancellation.
                 while not event.is_set():
                     if lock.acquire(timeout=.1):
@@ -94,7 +94,11 @@ def play(c,event):
                         finally: lock.release()
                         break
             if event.is_set(): return
-        if c['source']==sources[1]:
+        if c['source']=='reflection':
+            title,url=json.loads((folder/'reflection.json').read_text())
+            status='Overdenking · '+title
+            if not run('mpv','--no-config','--no-video','--network-timeout=12',url): raise RuntimeError()
+        elif c['source']==sources[1]:
             status='Groot Nieuws Radio · live'
             run('mpv','--no-config','--no-video','--network-timeout=12',radio)
             if not event.is_set(): raise RuntimeError()
@@ -112,8 +116,11 @@ def play(c,event):
                 status='Spotify speelt'
                 while not event.wait(2) and spotify('status')==b'Playing': pass
             finally: spotify('pause')
-        status='Gereed'
+        status='Gestopt' if event.is_set() else 'Gereed'
     except Exception:
+        if event.is_set():
+            status='Gestopt'
+            return
         status='Afspelen mislukt. Controleer geluid, internet of Spotify.'
         if not event.is_set():
             try: speak('Goedemorgen. Tijd om op te staan.')
