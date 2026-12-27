@@ -16,10 +16,46 @@ body{padding-bottom:115px}
 #versionBadge{position:absolute;right:14px;bottom:calc(100% + 8px);padding:4px 11px;border:1px solid #ffffff44;border-radius:20px;background:#163d36f2;color:#deffea;box-shadow:0 3px 12px #163d3626;font:600 12px/1.4 system-ui;letter-spacing:.2px;white-space:nowrap;pointer-events:none}
 body{padding-bottom:calc(155px + env(safe-area-inset-bottom))}
 @media(max-width:680px){body{padding-bottom:calc(195px + env(safe-area-inset-bottom))}#versionBadge{right:10px}}
+:root{color-scheme:dark;--mint:#43ed87}
+body{background:#0b0c0e;color:#f8f9f8;font-family:Inter,system-ui,sans-serif}
+main{max-width:1480px;padding-top:18px}
+header{margin-bottom:20px}.brand{font:800 28px system-ui;letter-spacing:-1.6px}.brand b{color:var(--mint)}
+button,select,input,textarea,dialog{background:#202225;color:#fafafa;border-color:#353739}
+button{border-radius:24px;padding:10px 17px;font-size:14px}button:hover{filter:brightness(1.18)}
+.green,.on,#player #playNow{background:var(--mint);color:#082116;font-weight:750}
+button.red{background:#482a2e;color:#ffc1bd}
+small,.hint{color:#b4bab9}
+.hero{background:linear-gradient(112deg,#183d32,#15382f 45%,#102722);border-radius:22px;padding:32px;margin:0 0 24px}
+.hero h1{font:800 clamp(28px,3.8vw,56px)/1.07 system-ui;max-width:74%;letter-spacing:-.05em;overflow-wrap:anywhere}
+.hero small{color:#94fbb4;font-weight:700}.hero button{color:#fff;background:#ffffff16;border:1px solid #ffffff42}
+.hero svg{width:50%;height:100%;opacity:.94}
+#palette{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+#palette .chip{display:flex;align-items:center;text-align:left;background:#202224;color:white;padding:6px;gap:8px;font-size:13px;border-radius:10px;overflow-wrap:anywhere}
+.chip:before{content:attr(data-icon);font:700 24px system-ui;display:grid;place-items:center;min-width:42px;height:42px;border-radius:7px;color:white;background:linear-gradient(145deg,var(--accent),#1119),repeating-radial-gradient(circle at 75% 88%,#17192a 0 4px,#394448 5px 7px)}
+.music{--accent:#24cf79}.news{--accent:#258ddb}.reflection{--accent:#9674fd}.radio{--accent:#ff872c}.pod{--accent:#4376df}.voice,.old{--accent:#d2a440}.stop{--accent:#d84e6c}
+.col{background:#151719;border-color:#242627;min-height:260px}.col.today{border:1px solid #40d784}.today .dayhead{color:var(--mint)}.col.over{background:#224334}
+.card{background:linear-gradient(125deg,#2c3032,#222427);border-left:4px solid var(--accent);color:white;border-radius:9px}
+.card strong{color:#fff}.card span{color:#cfd3d1}.plus{border-color:#404449;color:#cad2ce;background:transparent}
+#player{background:#101113;border-top:1px solid #333636;box-shadow:0 -8px 26px #0006}#player small{color:var(--mint)}
+#player select,#player .halt{background:#27292b;border-color:#3a3b3e}#versionBadge{background:#1c1e20;border-color:#424644;color:#ccdad2}
+#toast{background:#ccf7dd;color:#122319}
+dialog{background:#17191b}dialog::backdrop{background:#000b}input[type=checkbox]{accent-color:#21d972}#err,#pairErr{color:#ffa197}
+#dnsDetails{background:#25282a;color:#e0e9e6;font-size:14px;border-radius:12px;padding:13px;white-space:pre-line;overflow-wrap:anywhere;margin:12px 0}
+#phoneLink{margin:8px 0;color:#a6eebf}#qr{border-radius:10px}#copybar{margin:14px 0}
+#collection{display:flex;align-items:center;justify-content:space-between;margin:20px 0 12px}
+#shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+.album{border:0;border-radius:15px;text-align:left;overflow:hidden;padding:0;background:#191b1d;min-width:0}
+.art{position:relative;display:flex;align-items:flex-end;aspect-ratio:2.55;padding:14px;overflow:hidden;isolation:isolate}
+.art svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.art i{background:var(--mint);color:#081c10;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;font:700 17px system-ui;box-shadow:0 4px 12px #0004}
+.album strong,.album small{display:block;padding:0 13px}.album strong{margin:11px 0 3px;font-size:16px}.album small{padding-bottom:12px;font-weight:450}
+@media(max-width:1150px){#palette{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:760px){#shelf{grid-template-columns:repeat(2,1fr);gap:10px}.art{aspect-ratio:2;padding:8px}.art i{width:32px;height:32px;font-size:14px}.album strong{font-size:14px}.album small{font-size:12px}#palette{grid-template-columns:repeat(2,1fr)}.hero{padding:18px}.hero h1{max-width:98%}.hero svg{opacity:.42}.brand{font-size:24px}button{padding:10px 12px}.hero p{font-size:14px}.chip:before{min-width:32px;height:34px;font-size:18px}.dayhead{font-size:17px}}
 </style>
-<main><header><div class=brand><b>☀</b> Morgen</div><div class=row><button id=phoneBtn onclick="phones()">Telefoon</button><button id=power onclick="togglePlan()">Agenda</button></div></header>
-<section class=hero><svg viewBox="0 0 560 200" preserveAspectRatio="xMaxYMax slice"><circle cx="394" cy="111" r="95" fill="#326155"/><circle cx="394" cy="111" r="70" fill="#568572"/><circle cx="394" cy="111" r="48" fill="#ffce88"/><path d="M0 200 Q180 42 356 139 T620 60 V220H0" fill="#7ca995"/><path d="M0 210 Q210 185 360 148 T590 120 V220H0" fill="#3c7465"/><path d="M0 210 Q145 100 380 175 T600 138 V220H0" fill="#26594e"/></svg>
+<main><header><div class=brand><b>☀</b> Morgen</div><div class=row><button id=phoneBtn onclick="phones()">Telefoon &amp; DNS</button><button id=power onclick="togglePlan()">Agenda</button></div></header>
+<section class=hero><svg viewBox="0 0 480 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs><linearGradient id="glow" x2="1" y2="1"><stop stop-color="#7af6a0"/><stop offset="1" stop-color="#098364"/></linearGradient><pattern id="rings" width="100%" height="100%"></pattern></defs><g transform="translate(321 132)"><circle r="167" fill="#103228" stroke="#69ec97" stroke-width="2"/><circle r="75" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="79" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="83" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="87" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="91" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="95" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="99" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="103" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="107" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="111" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="115" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="119" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="123" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="127" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="131" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="135" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="139" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="143" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="147" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="151" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="155" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="159" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="163" fill="none" stroke="#65d89c" stroke-opacity=".4" stroke-width="1.5"/><circle r="71" fill="url(#glow)"/><circle r="13" fill="#143a30"/><path d="M-145 -83L-70 -25A75 75 0 0 1 -21 -72L-32 -164Z" fill="#a5ffb7" opacity=".16"/></g></svg>
 <small id=clock>MIJN WEEK</small><h1 id=next>Even laden…</h1><div class=row><p id=status>Gereed</p><button onclick="act('/stop')">■ Stop</button></div></section>
+<div id=collection><h2>Direct luisteren</h2><button onclick="edit('music',selected,null,true)">☾ Slaaptimer</button></div><div id=shelf></div>
 <div class="row spread"><h2>Mijn week</h2><div class=row><button onclick="example()">☀ Voorbeeldmorgen</button><button class=green onclick="edit('music',selected)">＋ Toevoegen</button></div></div>
 <div class="row bar" id=palette></div><p class=hint id=help>Sleep een blok naar een dag of tik erop. Iedere week herhaalt zich automatisch.</p>
 <div id=copybar class="row bar"><select aria-label="Kopieer van" id=from></select> → <select aria-label="Kopieer naar" id=to></select><button onclick="copyDay()">Dag kopiëren</button></div><div class="tabs bar" id=tabs></div><div class=grid id=grid></div>
@@ -38,10 +74,10 @@ body{padding-bottom:calc(155px + env(safe-area-inset-bottom))}
 <div id=resumeBox hidden><label><input id=resumeMusic type=checkbox> Na het nieuws Spotify hervatten</label></div><label>Op welke dagen?</label><div class=row id=picks></div>
 <div class=row><button onclick="pick([0,1,2,3,4])">Werkdagen</button><button onclick="pick([0,1,2,3,4,5,6])">Elke dag</button></div>
 <p id=err></p><div class="row bar"><button class="green grow" onclick="commit()">Opslaan</button><button id=testBtn onclick="testNow()">▶ Nu testen</button><button class=red id=removeBtn onclick="removeOne()">Verwijder</button></div></dialog>
-<dialog id=phonesDlg><div class="row spread"><h2>Bedien met je telefoon</h2><button onclick="phonesDlg.close()">✕</button></div><p class=bar>Gebruik alleen je eigen vertrouwde wifi. De verbinding is lokaal via HTTP en niet versleuteld. Iedereen met de link op je netwerk kan je wekker bedienen.</p><div id=pair><p>Scan met de camera en bewaar de pagina als favoriet.</p><img id=qr alt="QR-code"><p id=phoneLink></p></div><button id=pairBtn class="green bar" onclick="pairPhone()"></button><p id=pairErr></p></dialog>
-<section id=player aria-label="Speler op de Lenovo"><span id="versionBadge" aria-label="Geïnstalleerde versie">Morgen v1.1.0</span><div class=grow style="min-width:0"><small>OP DE LENOVO</small><div id=live aria-live=polite>Gereed</div></div>
+<dialog id=phonesDlg><div class="row spread"><h2>Bedien met je telefoon</h2><button onclick="phonesDlg.close()">✕</button></div><p class=bar>Gebruik alleen je eigen vertrouwde wifi. De verbinding is lokaal via HTTP en niet versleuteld. Iedereen met de link op je netwerk kan je wekker bedienen.</p><div id=dnsDetails>Netwerk controleren…</div><button onclick="phones()">Opnieuw controleren</button><div id=pair><p>Scan met de camera en bewaar de pagina als favoriet.</p><img id=qr alt="QR-code"><p id=phoneLink></p><button id=switchQr onclick="showQr(!rawQr)">IP-link tonen</button></div><button id=pairBtn class="green bar" onclick="pairPhone()"></button><p id=pairErr></p></dialog>
+<section id=player aria-label="Speler op de Lenovo"><span id="versionBadge" aria-label="Geïnstalleerde versie">Morgen v1.2.0</span><div class=grow style="min-width:0"><small>OP DE LENOVO</small><div id=live aria-live=polite>Gereed</div></div>
 <select id=quick aria-label="Direct afspelen"><option value=news>Laatste nieuws</option><option value=reflection>Overdenking</option><option value=pod>Bijbelpodcast</option><option value=radio>Groot Nieuws Radio</option><option value=music>Spotify hervatten</option></select>
-<button id=playNow onclick="quickPlay()">▶ Speel</button><button class=halt onclick="act('/stop')">■ Stop</button></section>
+<button id=playNow onclick="quickPlay()">▶︎ Speel</button><button class=halt onclick="act('/stop')">■ Stop</button></section>
 <script>
 async function quickPlay(){
  $('playNow').disabled=true
@@ -52,8 +88,8 @@ const $=id=>document.getElementById(id),admin='LOCALKEY',key=admin||location.has
 let plan,link='',today=(new Date().getDay()+6)%7,selected=today,idx=-1,drag,tm,now='',sleepMode=false
 function msg(t){$('toast').hidden=false;$('toast').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,4200)}
 async function api(path,data={}){
- let r=await fetch(path,{method:'POST',headers:{'X-Key':key},body:JSON.stringify(data)})
- if(r.status===403)throw Error('Scan de QR-code op je Lenovo opnieuw.')
+ let r=await fetch(path,{method:'POST',headers:{'X-Key':key},body:JSON.stringify(data),signal:AbortSignal.timeout(18000)})
+ if(r.status===403)await versionCheck();if(r.status===403)throw Error('Scan de QR-code op je Lenovo opnieuw.')
  let x=await r.json();if(!r.ok)throw Error(x);return x
 }
 window.onunhandledrejection=e=>{msg(e.reason.message);$('err').textContent=e.reason.message}
@@ -136,19 +172,51 @@ async function example(){
  let a=[['music','06:30'],['reflection','06:50'],['radio','07:00'],['stop','07:30']].map(([kind,at])=>({kind,at,d:selected,title:'',text:'',url:'',minutes:0}))
  await save([...plan.events,...a]);if(!plan.on)msg('Voorbeeld klaar. Tik op Agenda uit om te activeren.')
 }
+let net,rawQr=false
+async function showQr(raw){
+ rawQr=raw
+ $('switchQr').hidden=net.link===net.fallback
+ $('switchQr').textContent=raw?'Gebruik morgen.local':'IP-link tonen'
+ $('phoneLink').textContent=raw?net.fallback:net.link
+ $('qr').src='data:image/png;base64,'+await api('/qr',{raw})
+}
 async function phones(){
  if(!$('phonesDlg').open)$('phonesDlg').showModal()
- $('pair').hidden=!link;$('pairBtn').textContent=link?'Toegang intrekken':'Telefoon koppelen'
- $('phoneLink').textContent=link;if(link)$('qr').src='data:image/png;base64,'+await api('/qr')
+ $('pair').hidden=true
+ $('pairBtn').disabled=true
+ try{
+ net=await api('/network');link=net.link
+ $('dnsDetails').textContent=['Lenovo · '+net.ip,'DNS · '+net.dns,'mDNS · '+net.name,'Status · '+net.mdns].join('\n')
+ $('pairBtn').textContent=link?'Toegang intrekken':'Telefoon koppelen'
+ $('pair').hidden=!link
+ if(link)await showQr(!net.confirmed)
+ $('pairErr').textContent=''
+ }catch(e){$('pairErr').textContent=e.message}finally{$('pairBtn').disabled=false}
+}
+function collection(){
+ let items=[
+ ['music','Spotify','Hervat je muziek','#20854a','#a4ff91','<g transform="translate(192 89) rotate(-17)">'+[0,1,2,3,4,5,6].map((n)=>'<rect x="'+(n*15-52)+'" y="'+(-[25,46,74,55,33,66,21][n])+'" width="10" height="'+[50,92,148,110,66,132,42][n]+'" rx="5"/>').join('')+'</g>'],
+ ['reflection','Overdenking','Groot Nieuws Radio','#8441a7','#ffc995','<circle cx="185" cy="58" r="42"/><path d="M0 94Q75 40 158 85T300 52V130H0" fill="#67316d"/><path d="M0 124Q120 44 300 112V130H0" fill="#381942"/>'],
+ ['news','Laatste nieuws','TalkRadio · ANP','#1645a1','#7beaff','<g fill="none" stroke="#a9f6ff" stroke-width="3" transform="translate(195 76) rotate(25)"><circle r="67"/><ellipse rx="39" ry="67"/><path d="M0 -67V67M-67 0H67M-59 -32H59M-59 32H59"/></g>'],
+ ['radio','Live radio','Groot Nieuws Radio','#b53320','#ffce68','<g transform="translate(200 66)"><circle r="12"/>'+[25,43,61,79,97].map(r=>'<circle r="'+r+'" fill="none" stroke="#ffcb82" stroke-width="7"/>').join('')+'</g>']]
+ for(let [k,title,sub,bg,fg,art] of items){
+ let b=button('','album',()=>{$('quick').value=k;quickPlay()})
+ b.innerHTML='<div class="art" style="background:linear-gradient(115deg,'+bg+', #111a)"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice" fill="'+fg+'" aria-hidden="true">'+art+'</svg><i><span style="display:block;border-left:13px solid #082c18;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px"></span></i></div><strong>'+title+'</strong><small>'+sub+'</small>'
+ draggable(b,{k});$('shelf').append(b)
+ }
+}
+async function versionCheck(){
+ try{let r=await fetch('/version',{cache:'no-store'});if(r.ok&&await r.json()!=='INSTANCE_ID')location.reload()}catch{}
 }
 async function pairPhone(){try{load(await api('/phone',{on:!link}));await phones()}catch(e){$('pairErr').textContent=e.message}}
 async function init(){
+ collection();setInterval(versionCheck,6500);window.addEventListener('pageshow',versionCheck)
  days.forEach((n,i)=>{ $('from').add(new Option(n,i));$('to').add(new Option(n,i)) })
  $('to').add(new Option('Werkdagen',7));$('from').value=today;$('to').value=(today+1)%7
  $('phoneBtn').hidden=!admin
  for(let [k,n] of Object.entries(names)){
  $('kind').add(new Option(n,k));if(k==='old')continue
- let b=button(n,'chip '+k,()=>edit(k,selected));draggable(b,{k});$('palette').append(b)}
+ let b=button(n,'chip '+k,()=>edit(k,selected));b.dataset.icon=n.split(' ')[0];b.textContent=n.slice(n.indexOf(' ')+1);draggable(b,{k});$('palette').append(b)}
  days.forEach(d=>{let l=document.createElement('label');l.innerHTML='<input type=checkbox>'+d.slice(0,2);$('picks').append(l)})
  load(await api('/load'))
  async function tick(){try{let x=await api('/status');now=x.now;$('clock').textContent=days[x.today].toUpperCase()+'  ·  '+now;$('live').textContent=$('status').textContent=x.status
