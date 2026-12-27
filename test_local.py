@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory() as d:
     proc.__enter__.return_value.poll.return_value=0
     proc.__enter__.return_value.returncode=0
     w.cfg=dict(c,pod=True,verse='',day=643)
-    with patch.object(w,'podcast',return_value=items),patch.object(w.sp,'Popen',return_value=proc) as player:
+    with patch.object(w,'spotify',return_value=None),patch.object(w,'podcast',return_value=items),patch.object(w.sp,'Popen',return_value=proc) as player:
         w.play=real_play
         w.play(w.cfg.copy(),threading.Event())
         assert w.day(w.cfg)==643
