@@ -8,6 +8,7 @@ from xml.etree import ElementTree as ET
 os.umask(0o077)
 db=w.folder/'week.json'
 keyfile=w.folder/'phone.key'
+local_version=secrets.token_hex(12)
 local=secrets.token_urlsafe(24)
 mobile=None
 gate=threading.RLock()
@@ -95,27 +96,76 @@ def address():
     raise ValueError()
 def private(ip):
     return any(ipaddress.ip_address(ip) in ipaddress.ip_network(n) for n in ('10.0.0.0/8','192.168.0.0/16','172.16.0.0/12'))
+netlock=threading.RLock()
+publisher=None
+alias='morgen.local'
+def published():
+    return publisher is not None and publisher.poll() is None
+def unpublish():
+    global publisher
+    if published():
+        publisher.terminate()
+        try: publisher.wait(2)
+        except subprocess.TimeoutExpired: publisher.kill()
+    publisher=None
+def publish(ip):
+    global publisher
+    if published(): return
+    try:
+        publisher=subprocess.Popen(['avahi-publish','-a','-R',alias,ip],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        try: publisher.wait(1.3)
+        except subprocess.TimeoutExpired: pass
+    except OSError: publisher=None
 def phone(on):
     global mobile
-    if mobile:
-        mobile.shutdown()
-        mobile.server_close()
-        mobile=None
-    if not on:
-        keyfile.unlink(missing_ok=True)
-        return
-    ip=address()
-    if not keyfile.exists(): keyfile.write_text(secrets.token_urlsafe(32))
-    mobile=ThreadingHTTPServer((ip,8766),Web)
-    mobile.secret=keyfile.read_text()
-    threading.Thread(target=mobile.serve_forever,daemon=True).start()
-def link():
-    return 'http://'+mobile.server_address[0]+':8766/#'+mobile.secret if mobile else ''
+    with netlock:
+        if not on: keyfile.unlink(missing_ok=True)
+        unpublish()
+        if mobile:
+            mobile.shutdown()
+            mobile.server_close()
+            mobile=None
+        if not on: return
+        ip=address()
+        if not keyfile.exists(): keyfile.write_text(secrets.token_urlsafe(32))
+        mobile=ThreadingHTTPServer((ip,8766),Web)
+        mobile.secret=keyfile.read_text()
+        threading.Thread(target=mobile.serve_forever,daemon=True).start()
+        publish(ip)
+def reconnect():
+    while True:
+        try:
+            with netlock:
+                if keyfile.exists():
+                    ip=address()
+                    if not mobile or mobile.server_address[0]!=ip: phone(True)
+                    elif not published(): publish(ip)
+        except (ValueError,OSError,subprocess.SubprocessError): pass
+        time.sleep(10)
+def link(raw=False):
+    with netlock:
+        if not mobile: return ''
+        name=mobile.server_address[0] if raw or not published() else alias
+        return 'http://'+name+':8766/#'+mobile.secret
+def dnsinfo():
+    try: ip=address()
+    except Exception: ip='Geen lokaal IPv4-adres'
+    def read(cmd):
+        try: return subprocess.check_output(cmd,text=True,timeout=2,stderr=subprocess.DEVNULL)
+        except (OSError,subprocess.SubprocessError): return ''
+    dns=read(['nmcli','-g','IP4.DNS,IP6.DNS','device','show']).replace('\\:',':').split()
+    if not dns:
+        dns=[s for line in read(['resolvectl','dns']).splitlines() for s in line.partition(': ')[2].split()]
+    if not dns:
+        dns=[line.split()[1] for line in read(['cat','/etc/resolv.conf']).splitlines() if line.startswith('nameserver ') and len(line.split())>1]
+    result=read(['avahi-resolve','-4','-n',alias]).split() if published() else []
+    status='Telefoonbediening uit' if not keyfile.exists() else ('Naam bevestigd op de Lenovo' if ip in result else 'Naam niet bevestigd · probeer de IP-link')
+    return dict(ip=ip,dns=', '.join(dict.fromkeys(dns)) or 'Onbekend',name=alias,confirmed=ip in result,mdns=status,link=link(),fallback=link(True))
 class Web(BaseHTTPRequestHandler):
     def trusted(self):
         host=self.headers.get('Host','')
         if self.server is not mobile: return host in ['localhost:8765','127.0.0.1:8765'] and self.client_address[0]=='127.0.0.1'
-        return private(self.client_address[0]) and host==self.server.server_address[0]+':8766'
+        return private(self.client_address[0]) and host.lower() in [self.server.server_address[0]+':8766',alias+':8766']
     def reply(self,obj,mime='application/json',code=200):
         b=json.dumps(obj).encode() if mime=='application/json' else obj
         self.send_response(code)
@@ -128,10 +178,11 @@ class Web(BaseHTTPRequestHandler):
         self.wfile.write(b)
     def do_GET(self):
         if not self.trusted(): return self.send_error(403)
+        if self.path=='/version': return self.reply(local_version)
         if self.path=='/status' and self.server is not mobile: return self.reply(w.status)
-        if self.path!='/': return self.send_error(404)
+        if self.path.partition('?')[0]!='/': return self.send_error(404)
         page=Path(__file__).with_name('week.html').read_text()
-        self.reply(page.replace('LOCALKEY',local if self.server is not mobile else '').encode(),'text/html;charset=utf-8')
+        self.reply(page.replace('INSTANCE_ID',local_version).replace('LOCALKEY',local if self.server is not mobile else '').encode(),'text/html;charset=utf-8')
     def do_POST(self):
         global state
         if not self.trusted() or not secrets.compare_digest(self.headers.get('X-Key',''),self.server.secret): return self.send_error(403)
@@ -140,6 +191,7 @@ class Web(BaseHTTPRequestHandler):
             if not 0<n<600000: raise ValueError()
             x=json.loads(self.rfile.read(n))
             admin=self.server is not mobile
+            if self.path=='/network' and admin: return self.reply(dnsinfo())
             if self.path=='/status': return self.reply(dict(status=w.status,rev=state['rev'], today=datetime.datetime.now().weekday(),now=datetime.datetime.now().strftime('%H:%M')))
             if self.path=='/save':
                 validate(x)
@@ -163,7 +215,7 @@ class Web(BaseHTTPRequestHandler):
             elif self.path=='/qr' and admin and mobile:
                 import base64, io, qrcode
                 png=io.BytesIO()
-                qrcode.make(link()).save(png,format='PNG')
+                qrcode.make(link(bool(x.get("raw")))).save(png,format='PNG')
                 return self.reply(base64.b64encode(png.getvalue()).decode())
             elif self.path=='/current':
                 url=(w.spotify('metadata','xesam:url') or b'').decode()
@@ -174,12 +226,5 @@ class Web(BaseHTTPRequestHandler):
 if __name__=='__main__':
     server=ThreadingHTTPServer(('127.0.0.1',8765),Web)
     server.secret=local
-    if keyfile.exists():
-        def reconnect():
-            for _ in range(60):
-                if mobile or not keyfile.exists(): break
-                try: phone(True)
-                except Exception: time.sleep(3)
-        threading.Thread(target=reconnect,daemon=True).start()
-    for f in (refresh,schedule): threading.Thread(target=f,daemon=True).start()
+    for f in (refresh,schedule,reconnect): threading.Thread(target=f,daemon=True).start()
     server.serve_forever()
