@@ -1,24 +1,30 @@
 <!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Morgen · Muziek zoeken</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#fafafa;background:linear-gradient(155deg,#163d32,#101113 440px) fixed;font:16px/1.45 system-ui;color-scheme:dark}main{max-width:860px;margin:auto;padding:20px 16px 140px}header,.row,form,article{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.05em;line-height:1;margin:38px 0 16px}button,input,select{font:inherit;border:0;border-radius:22px;padding:11px 15px;color:inherit;background:#303536;max-width:100%}button{cursor:pointer;font-size:14px;font-weight:bold}button:hover{filter:brightness(1.2)}input,.grow{flex:1;min-width:0}input{background:#fff;color:#161719;min-width:170px}.green,.liked{background:#43ed87;color:#0b2116}summary{cursor:pointer}details{background:#ffffff0d;padding:14px;border-radius:15px;margin-top:16px}small,#feedback{color:#c4d2cc}article{padding:12px 0;border-bottom:1px solid #ffffff17;flex-wrap:nowrap}article small,article strong{display:block;overflow-wrap:anywhere}article img{width:54px;height:54px;object-fit:contain}footer{position:fixed;inset:auto 0 0;background:#191c1e;padding:14px;display:flex;gap:15px;align-items:center;justify-content:center}#now{max-width:65%;overflow-wrap:anywhere}.tabs{margin:15px 0}#feedback{min-height:22px}#feedback.error{color:#ffb5a1}[hidden]{display:none!important}@media(max-width:520px){input{flex-basis:100%}article img{width:40px;height:40px}button{padding:10px 12px}article{gap:5px}}
+#playerBox{background:#102f26;padding:16px;border:1px solid #335c49;border-radius:20px;margin-bottom:20px}
+#playerNote{color:#c4e7d4;margin:6px 0 12px}footer{flex-wrap:wrap;gap:8px}#now{width:100%;max-width:100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}main{padding-bottom:170px}button:disabled{opacity:.6}
 </style>
 <main><header><a id=back href="/">← Morgen</a><button id=fav>♡ Favorieten</button></header>
 <h1>Muziek zoeken</h1>
+<section id=playerBox><strong>Spotify · Lenovo</strong><p id=playerNote>Koppel je Premium-account om hier te luisteren.</p>
+<button class=green hidden id=reconnect>Opnieuw koppelen voor browsergeluid</button>
+<button class=green hidden disabled id=activate>Speler activeren</button><button id=transfer hidden>Huidige muziek overnemen</button></section>
 <form id=search><input type=search maxlength=200 placeholder="Nummer, artiest of album" required aria-label="Zoek op Spotify" id=q><select id=type aria-label="Categorie"><option value=track>Nummers</option><option value=album>Albums</option><option value=playlist>Playlists</option></select><button class=green>Zoeken</button></form>
 <div class="row tabs"><button id=mine>Mijn playlists</button><button id=outside>Open Spotify ↗</button></div>
 <details id=account><summary id=summary>Spotify koppelen</summary><div id=localOnly hidden>
-<p id=explain>Vul op de Lenovo alleen de Client ID van je Spotify-app in. Registreer in het Developer Dashboard de terugkeer-URL <code style="overflow-wrap:anywhere">http://127.0.0.1:8765/callback</code>. Je geeft Morgen toegang tot je privéplaylists. Gekoppelde telefoons kunnen deze lijst ook zien.</p>
+<p id=explain>Vul op de Lenovo alleen de Client ID van je Spotify-app in. Registreer in het Developer Dashboard de terugkeer-URL <code style="overflow-wrap:anywhere">http://127.0.0.1:8765/callback</code>. Je geeft toestemming voor de browserspeler, afspeelbediening, profielgegevens en je privéplaylists. Gekoppelde telefoons kunnen deze lijst ook zien.</p>
 <form id=connect><input id=client autocomplete=off placeholder="Client ID" aria-label="Client ID" required maxlength=32 pattern="[a-zA-Z0-9]{32}"><button class=green>Spotify koppelen</button></form>
 <button id=disconnect hidden>Verbinding lokaal verwijderen</button></div>
 <p id=phone hidden>Beheer de Spotify-koppeling op de Lenovo.</p></details>
 <details><summary>Spotify-link afspelen</summary><form id=manual><input id=link type=url required placeholder="https://open.spotify.com/…"><button>Speel</button></form></details>
 <p id=feedback role=status></p><section id=results></section><button id=more hidden>Meer resultaten</button>
-<small>Zoekresultaten van Spotify. Druk op de titel om Spotify te openen. Favorieten blijven op de Lenovo. Afspelen gebeurt via de aangemelde Spotify-app op de Lenovo.</small></main>
-<footer><span id=now>Lenovo</span><button id=stop>■ Stop</button></footer>
+<small>Zoekresultaten van Spotify. Druk op de titel om Spotify te openen. Favorieten blijven op de Lenovo. De muziek speelt in dit browsertabblad op de Lenovo. Laat het open.</small></main>
+<footer><span id=now>Lenovo</span><button id=prev>Vorige</button><button class=green id=toggle>▶︎ Verder</button><button id=next>Volgende</button></footer>
 <script>
 const $=id=>document.getElementById(id),admin='LOCALKEY',key=admin||location.hash.slice(1)
 let info={favorites:[]},list=[],mode='fav',term='',offset=0,request=0
 $('back').href='/'+(admin?'':location.hash)
+if(admin){$('back').target='_blank';$('back').rel='noopener'}
 $('phone').hidden=!!admin;$('localOnly').hidden=!admin
 function note(t,err=false){$('feedback').textContent=t;$('feedback').className=err?'error':''}
 async function api(path,data={}){
@@ -33,11 +39,8 @@ function account(){
  $('account').open=!info.connected
 }
 $('connect').onsubmit=async e=>{e.preventDefault();location.assign(await api('/music/connect',{client:$('client').value}))}
-$('disconnect').onclick=async()=>{await api('/music/disconnect');location.replace('/music')}
-async function play(url){
- await api('/test',{kind:'music',at:'00:00',d:0,minutes:0,title:'',url,text:''})
- await statusNow()
-}
+$('disconnect').onclick=async()=>{if(player)player.disconnect();await api('/music/disconnect');location.replace('/music')}
+function play(url){return control('play',url)}
 $('manual').onsubmit=e=>{e.preventDefault();play($('link').value.trim())}
 function render(){
  $('results').replaceChildren()
@@ -68,10 +71,81 @@ $('search').onsubmit=e=>{e.preventDefault();lookup($('type').value)}
 $('more').onclick=()=>lookup(mode,true);$('mine').onclick=()=>lookup('mine')
 $('fav').onclick=favorites
 $('outside').onclick=()=>window.open('https://open.spotify.com/search/'+encodeURIComponent($('q').value),'_blank','noopener,noreferrer')
-async function statusNow(){try{$('now').textContent=(await api('/status')).status}catch{$('now').textContent='Geen verbinding'}}
-$('stop').onclick=async()=>{await api('/stop');statusNow()}
+let player=null,device='',started=false,latest=null,activated=false
+function playerError(t){$('playerNote').textContent=t;note(t,true)}
+function toggleButton(){
+ $('activate').hidden=!admin||!info.playback||activated
+ $('reconnect').hidden=!admin||!info.connected||info.playback
+}
+function startSDK(){
+ if(!admin||!info.playback||started)return
+ started=true
+ window.onSpotifyWebPlaybackSDKReady=()=>{
+  player=new Spotify.Player({name:'Lenovo · Muziek',volume:.45,getOAuthToken:cb=>api('/music/token').then(cb).catch(e=>playerError(e.message))})
+  player.addListener('ready',async({device_id})=>{
+   device=device_id
+   if(await heartbeat(true)){$('playerNote').textContent='Klaar op de Lenovo';statusNow()}
+  })
+  player.addListener('not_ready',()=>{device='';activated=false;toggleButton();playerError('Speler offline. Klik opnieuw op activeren.')})
+  player.addListener('player_state_changed',state=>{latest=state;if(device&&activated)heartbeat()})
+  for(const name of ['initialization_error','authentication_error','account_error','playback_error','autoplay_failed']){
+   player.addListener(name,e=>{
+    activated=false;toggleButton()
+    playerError(({initialization_error:'Sta beveiligde inhoud toe in de browser. Probeer Chrome of Firefox met DRM ingeschakeld.',authentication_error:'Koppel Spotify opnieuw.',account_error:'Spotify Premium is vereist.',autoplay_failed:'Klik nogmaals op Speler activeren.'})[name]||e?.message||'Afspelen mislukt.')
+   })
+  }
+  $('activate').disabled=false
+  $('playerNote').textContent='Activeer de speler eenmalig in dit tabblad. Laat het daarna open.'
+ }
+ let script=document.createElement('script')
+ script.src='https://sdk.scdn.co/spotify-player.js'
+ script.onerror=()=>playerError('De officiële Spotify-speler kon niet laden. Controleer internet en browserblokkades.')
+ document.head.appendChild(script)
+}
+async function heartbeat(claim=false){
+ if(!device||!activated)return false
+ let t=latest?.track_window?.current_track
+ let title=t?t.name+' · '+t.artists.map(a=>a.name).join(', '):''
+ let ok=await api('/music/register',{device,claim,title,playing:!!latest&&!latest.paused})
+ if(!ok){activated=false;toggleButton();playerError('Een andere speler is actief. Activeer dit tabblad opnieuw.')}
+ return ok
+}
+$('activate').onclick=async()=>{
+ if(!player)return
+ try{
+  await player.activateElement()
+  activated=true;toggleButton()
+  $('playerNote').textContent='Verbinding met Spotify maken…'
+  if(device){await heartbeat(true);$('playerNote').textContent='Klaar op de Lenovo'}
+  else if(!await player.connect())throw Error('Geen verbinding met Spotify. Controleer Premium en je browser.')
+ }catch(e){activated=false;toggleButton();playerError(e.message)}
+}
+$('reconnect').onclick=async()=>location.assign(await api('/music/reconnect'))
+async function control(action,url){
+ try{
+   if(admin&&!activated&&player&&!(await api('/music/state')).ready){playerError('Klik eerst op Speler activeren.');return}
+   await api('/music/control',{action,url})
+   note(action==='pause'?'Gepauzeerd':'Opdracht verstuurd naar de Lenovo.')
+   await statusNow()
+ }catch(e){playerError(e.message)}
+}
+async function statusNow(){
+ try{
+  const x=await api('/music/state')
+  $('now').textContent=x.ready?(x.title||'Kies een nummer'):'Speler niet actief'
+  $('transfer').hidden=!x.ready
+  $('toggle').textContent=x.playing?'Ⅱ Pauze':'▶︎ Verder'
+  $('toggle').onclick=()=>control(x.playing?'pause':'play')
+  if(!admin)$('playerNote').textContent=x.ready?'Je bedient de Lenovo.':'Activeer eerst de muziekspeler op de Lenovo.'
+ }catch{$('now').textContent='Geen verbinding met de Lenovo'}
+}
+$('transfer').onclick=()=>control('transfer')
+$('prev').onclick=()=>control('previous')
+$('next').onclick=()=>control('next')
+setInterval(()=>{if(device&&activated)heartbeat()},5000)
+window.addEventListener('pagehide',()=>{if(player)player.disconnect()})
 async function init(){
- info=await api('/music/info');account();favorites()
+ info=await api('/music/info');account();favorites();toggleButton();startSDK()
  let auth=new URLSearchParams(location.search).get('auth')
  if(auth){note(auth==='ok'?'Spotify gekoppeld. Zoek je eerste nummer.':'Koppelen mislukt. Controleer je Client ID en terugkeer-URL.',auth!=='ok');history.replaceState(null,'','/music'+location.hash)}
  statusNow();setInterval(statusNow,2500)
