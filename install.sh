@@ -11,6 +11,9 @@ cp "$src/wekker.py" wekker.new
 python3 -m py_compile wekker.new
 python3 -m py_compile "$src/agenda.py"
 cp "$src/agenda.py" "$src/week.html" .
+if [[ "${MORGEN_REV:-}" =~ ^[0-9a-f]{40}$ ]]; then
+    sed -i "/id=.versionBadge./s|</span>| · ${MORGEN_REV:0:7}</span>|" week.html
+fi
 mv wekker.new wekker.py
 cat > "$HOME/.config/systemd/user/wekker.service" <<'EOF'
 [Unit]
