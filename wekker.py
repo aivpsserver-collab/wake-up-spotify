@@ -155,9 +155,6 @@ def play(c,event):
                 return
             if not event.is_set():
                 marker.write_text(stamp)
-                if c.get('resume') and not event.is_set():
-                    play(dict(source='Spotify',verse='',url='',scheduled=False),event)
-                    return
                 status='Nieuws beluisterd · '+when
                 return
         elif c['source']=='reflection':
@@ -169,21 +166,8 @@ def play(c,event):
             run('mpv','--no-config','--no-video','--network-timeout=12',radio)
             if not event.is_set(): raise RuntimeError()
         elif c['source']=='Spotify':
-            status='Spotify verbinden…'
-            if c['url']:
-                if spotify('open',c['url']) is None: raise RuntimeError()
-                if event.wait(2):
-                    spotify('pause')
-                    return
-            try:
-                spotify('play')
-                for i in range(12):
-                    if event.wait(.5): return
-                    if spotify('status')==b'Playing': break
-                else: raise RuntimeError()
-                status='Spotify speelt'
-                while not event.wait(2) and spotify('status')==b'Playing': pass
-            finally: spotify('pause')
+            status='Gebruik de handmatige browserspeler.'
+            return
         status='Gestopt' if event.is_set() else 'Gereed'
     except Exception:
         if event.is_set():
