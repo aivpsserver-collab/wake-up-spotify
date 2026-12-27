@@ -10,6 +10,19 @@ with tempfile.TemporaryDirectory() as home:
     with patch.object(a.muziek,'control',return_value=True) as command,patch.object(a.muziek,'player_state',return_value={'ready':True}):
         a.launch(event,True)
         command.assert_not_called()
+        event['autoPlay']=True
+        a.launch(a.due(plan,datetime.datetime(2026,12,29,7,0)),True)
+        command.assert_called_once_with('play',event['url'])
+        assert a.remaining()>898
+        a.pause_music()
+        command.reset_mock()
+        with patch.object(a.muziek,'player_state',return_value={'ready':False}):
+            a.launch(event,True)
+            command.assert_not_called()
+            assert 'niet gestart' in a.w.status
+        a.launch(dict(event,url='',minutes=0),True)
+        command.assert_called_once_with('play',None)
+        assert not a.music_timer
         play=dict(action='play',url=event['url'],minutes=15)
         a.control_music(play)
         old=a.music_timer
