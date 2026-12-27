@@ -41,9 +41,11 @@ for i in {1..15}; do
  if curl --noproxy "*" -fs http://127.0.0.1:8765/version >/dev/null; then
  echo "Open http://localhost:8765"
  xdg-open "http://localhost:8765/?update=$(date +%s)" || true
- if read -r -p "Spotify installeren en automatisch starten bij aanmelden? [j/N] " antwoord && [[ "$antwoord" =~ ^[JjYy] ]]; then
- bash "$src/spotify.sh"
+ old="$HOME/.config/autostart/wekker-spotify.desktop"
+ if [ -f "$old" ] && grep -qx "Name=Spotify voor Ochtendwekker" "$old"; then
+   mv -n "$old" "$old.disabled"
  fi
+ echo "Muziekspeler: http://127.0.0.1:8765/music"
  exit 0
  fi
  sleep 1
