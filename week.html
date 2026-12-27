@@ -2,6 +2,17 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f6f1;color:#203e39;font:16px/1.45 system-ui,sans-serif}main{max-width:1460px;margin:auto;padding:20px 3%}button,input,textarea,select{font:inherit;color:inherit;padding:11px 15px;border:1px solid #dfe4de;border-radius:14px;background:white;max-width:100%}button{cursor:pointer;font-weight:600;transition:.15s}button:hover{filter:brightness(.95);transform:translateY(-1px)}.row,header{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.spread,header{justify-content:space-between}.brand{font:bold 30px Georgia;letter-spacing:-1px}.brand b{color:#d17639}h1,h2,p{margin:0}h1{font:normal clamp(30px,4vw,48px) Georgia;letter-spacing:-1px;margin:6px 0 15px}h2{font-size:21px}small,.hint{font-size:14px;color:#57706a}.hero{position:relative;isolation:isolate;overflow:hidden;background:#183f39;color:white;border-radius:25px;padding:26px;margin:20px 0}.hero svg{position:absolute;z-index:-1;right:0;bottom:0;height:100%;width:55%}#copybar select{width:auto;padding:7px;font-size:14px}#copybar button{font-size:14px;padding:8px}.hero button{color:#183f39}.hero small{color:#bde1cf;letter-spacing:2px}.hero p{max-width:60%;overflow-wrap:anywhere}.green{background:#1b5649;color:white;border:none}.on{background:#c9efbc}.bar{margin:16px 0}.chip{border:none;font-size:15px}.music{background:#d5ecdd;color:#185740}.radio{background:#ffe0bd;color:#7a400c}.reflection{background:#e8e1ff;color:#4f4083}.pod{background:#d5e7fc;color:#234e78}.voice,.old{background:#fff0ad;color:#61500b}.stop,.red{background:#ffe1dc;color:#913b32}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;margin:14px 0}.col{border-radius:18px;background:#fff;border:1px solid #e8e8de;min-height:320px;padding:8px}.col.today{border:2px solid #468875}.col.over{background:#dcefe5}.dayhead{font-size:15px;text-align:center;padding:9px 0 12px;font-weight:bold}.card{width:100%;text-align:left;padding:11px 9px;border:none;margin-bottom:8px;display:block;font-size:14px;overflow-wrap:anywhere}.card strong{display:block;font-size:20px;font-variant-numeric:tabular-nums}.card span{display:block;font-size:12px;font-weight:500}.plus{width:100%;border:1px dashed #c3d0c8;color:#55756a;font-size:20px}.tabs{display:none}dialog{border:none;border-radius:23px;width:min(460px,95vw);padding:22px;color:inherit;max-height:92dvh}dialog::backdrop{background:#102e2977}label{display:block;margin:13px 0 5px;font-weight:600}input:not([type=checkbox]),textarea,select{display:block;width:100%;margin:5px 0}input[type=checkbox]{accent-color:#216b56;width:20px;height:20px}a{color:#175949}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#173f39;color:white;padding:13px 20px;border-radius:16px;z-index:5;width:max-content;max-width:94vw}.grow{flex:1}#picks label{display:flex;align-items:center;margin:3px 0;font-size:14px}#qr{width:210px;display:block;margin:auto}#phoneLink{overflow-wrap:anywhere;font-size:14px}#err{color:#ae3c23}footer{margin:20px 0}.muted{opacity:.68}
 @media(max-width:950px){.grid{grid-template-columns:1fr}.col{display:none;min-height:180px}.col.active{display:block}.tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.tabs button{padding:10px 0}.card{padding:15px;font-size:17px}.card strong{display:inline-block;margin-right:15px}.hero svg{opacity:.42}.hero p{max-width:100%}main{padding:14px}.hero{padding:18px}.bar{gap:6px}.chip,button{padding:10px;font-size:14px}.brand{font-size:26px}.dayhead{font-size:17px}}
+
+.news{background:#c9ebee;color:#114b55}
+body{padding-bottom:115px}
+#player{position:fixed;inset:auto 0 0;background:#112e29;color:#fff;z-index:3;box-shadow:0 -4px 30px #102f2822;padding:14px max(3%,16px) max(14px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px}
+#player small{color:#a7dfc3;letter-spacing:1.6px;font-size:11px}
+#live{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#player select{width:auto;color:#fff;background:#24453f;border:1px solid #56766b}
+#player button{border:0;border-radius:28px;background:#a4f3b4;color:#123629}
+#player .halt{background:#36574f;color:#fff}
+#toast{bottom:135px}
+@media(max-width:680px){#player{display:grid;grid-template-columns:1fr auto auto;gap:6px;padding:9px 12px max(9px,env(safe-area-inset-bottom))}#player .grow{grid-column:1/-1;min-width:0}#player select{width:100%;min-width:0;font-size:14px;padding:9px}body{padding-bottom:142px}#toast{bottom:156px}}
 </style>
 <main><header><div class=brand><b>☀</b> Morgen</div><div class=row><button id=phoneBtn onclick="phones()">Telefoon</button><button id=power onclick="togglePlan()">Agenda</button></div></header>
 <section class=hero><svg viewBox="0 0 560 200" preserveAspectRatio="xMaxYMax slice"><circle cx="394" cy="111" r="95" fill="#326155"/><circle cx="394" cy="111" r="70" fill="#568572"/><circle cx="394" cy="111" r="48" fill="#ffce88"/><path d="M0 200 Q180 42 356 139 T620 60 V220H0" fill="#7ca995"/><path d="M0 210 Q210 185 360 148 T590 120 V220H0" fill="#3c7465"/><path d="M0 210 Q145 100 380 175 T600 138 V220H0" fill="#26594e"/></svg>
@@ -21,12 +32,20 @@
 <div id=voiceFields><label>Voorlezen<textarea id=words rows=3 maxlength=900></textarea></label></div>
 <p class=hint id=info></p>
 <div class=row><label class=grow>Tijd<input type=time id=at></label><label class=grow id=timerLabel>Stop na<select id=minutes><option value=0>Volgend blok</option><option value=5>5 minuten</option><option value=10>10 minuten</option><option value=15>15 minuten</option><option value=20>20 minuten</option><option value=30>30 minuten</option><option value=45>45 minuten</option><option value=60>60 minuten</option><option value=90>90 minuten</option><option value=120>2 uur</option></select></label></div>
-<label>Op welke dagen?</label><div class=row id=picks></div>
+<div id=resumeBox hidden><label><input id=resumeMusic type=checkbox> Na het nieuws Spotify hervatten</label></div><label>Op welke dagen?</label><div class=row id=picks></div>
 <div class=row><button onclick="pick([0,1,2,3,4])">Werkdagen</button><button onclick="pick([0,1,2,3,4,5,6])">Elke dag</button></div>
 <p id=err></p><div class="row bar"><button class="green grow" onclick="commit()">Opslaan</button><button id=testBtn onclick="testNow()">▶ Nu testen</button><button class=red id=removeBtn onclick="removeOne()">Verwijder</button></div></dialog>
 <dialog id=phonesDlg><div class="row spread"><h2>Bedien met je telefoon</h2><button onclick="phonesDlg.close()">✕</button></div><p class=bar>Gebruik alleen je eigen vertrouwde wifi. De verbinding is lokaal via HTTP en niet versleuteld. Iedereen met de link op je netwerk kan je wekker bedienen.</p><div id=pair><p>Scan met de camera en bewaar de pagina als favoriet.</p><img id=qr alt="QR-code"><p id=phoneLink></p></div><button id=pairBtn class="green bar" onclick="pairPhone()"></button><p id=pairErr></p></dialog>
+<section id=player aria-label="Speler op de Lenovo"><div class=grow style="min-width:0"><small>OP DE LENOVO</small><div id=live aria-live=polite>Gereed</div></div>
+<select id=quick aria-label="Direct afspelen"><option value=news>Laatste nieuws</option><option value=reflection>Overdenking</option><option value=pod>Bijbelpodcast</option><option value=radio>Groot Nieuws Radio</option><option value=music>Spotify hervatten</option></select>
+<button id=playNow onclick="quickPlay()">▶ Speel</button><button class=halt onclick="act('/stop')">■ Stop</button></section>
 <script>
-const $=id=>document.getElementById(id),admin='LOCALKEY',key=admin||location.hash.slice(1),days=['Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag','Zondag'],names={music:'♫ Spotify',reflection:'◈ Overdenking',radio:'◉ Groot Nieuws Radio',pod:'▤ Bijbelpodcast',voice:'✦ Voorlezen',stop:'■ Stop',old:'Mijn oude wekker'}
+async function quickPlay(){
+ $('playNow').disabled=true
+ try{await api('/quick',{kind:$('quick').value});$('live').textContent=(await api('/status')).status}
+ finally{$('playNow').disabled=false}
+}
+const $=id=>document.getElementById(id),admin='LOCALKEY',key=admin||location.hash.slice(1),days=['Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag','Zondag'],names={news:'◉ Laatste nieuws',music:'♫ Spotify',reflection:'◈ Overdenking',radio:'◉ Groot Nieuws Radio',pod:'▤ Bijbelpodcast',voice:'✦ Voorlezen',stop:'■ Stop',old:'Mijn oude wekker'}
 let plan,link='',today=(new Date().getDay()+6)%7,selected=today,idx=-1,drag,tm,now='',sleepMode=false
 function msg(t){$('toast').hidden=false;$('toast').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,4200)}
 async function api(path,data={}){
@@ -67,14 +86,14 @@ async function togglePlan(){await save(plan.events,!plan.on)}
 function pick(ds){[...$('picks').querySelectorAll('input')].forEach((el,i)=>el.checked=ds.includes(i))}
 function fields(){
  let k=$('kind').value;for(let s of ['music','pod','voice'])$(s+'Fields').hidden=k!==s
- $('timerLabel').hidden=k==='stop';$('info').textContent=({radio:'Live radio. Kies 06:59 voor wat aanlooptijd vóór het nieuws.',reflection:'De laatst opgehaalde overdenking van Groot Nieuws Radio.',old:'Je bestaande instellingen blijven bewaard.',stop:'Stopt het actieve blok.'})[k]||''
+ $('resumeBox').hidden=k!=='news';$('timerLabel').hidden=k==='stop';$('info').textContent=({news:'TalkRadio met ANP-nieuws. De nieuwste aflevering bij de start, maximaal 6 uur oud. Geplande herhalingen worden overgeslagen na volledig beluisteren.',radio:'Live radio. Kies 06:59 voor wat aanlooptijd vóór het nieuws.',reflection:'De laatst opgehaalde overdenking van Groot Nieuws Radio.',old:'Je bestaande instellingen blijven bewaard.',stop:'Stopt het actieve blok.'})[k]||''
 }
 function edit(k,d,i=null,sleep=false){
  selected=d;idx=i??-1;sleepMode=sleep;let e=plan.events[idx]
  $('heading').textContent=sleep?'Slaaptimer':e?'Moment aanpassen':'Moment plannen'
  $('kind').value=k;$('kind').querySelector('[value=old]').disabled=k!=='old'
- $('at').value=e?.at||(sleep?'22:00':({music:'06:30',reflection:'06:50',radio:'07:00',pod:'06:10',stop:'07:30'})[k]||'06:00')
- $('minutes').value=e?.minutes??(sleep?30:0);$('episode').value=plan.day
+ $('at').value=e?.at||(sleep?'22:00':({news:'07:00',music:'06:30',reflection:'06:50',radio:'07:00',pod:'06:10',stop:'07:30'})[k]||'06:00')
+ $('resumeMusic').checked=!!e?.resume;$('minutes').value=e?.minutes??(sleep?30:0);$('episode').value=plan.day
  $('url').value=e?.url||'';$('query').value=e?.title||'';$('words').value=e?.text||''
  $('testBtn').textContent=sleep?'▶ Start nu':'▶ Nu testen';$('removeBtn').hidden=!e;$('err').textContent='';pick([d]);fields();$('editor').showModal()
 }
@@ -86,7 +105,7 @@ function eventFor(d){
  if(kind==='voice'&&!text)throw Error('Vul de tekst in.')
  if(url&&!/^https:\/\/open\.spotify\.com\/(intl-[a-z]+\/)?(track|album|playlist)\//.test(url))throw Error('Gebruik de Spotify-link van een nummer, album of playlist.')
  if(sleepMode&&kind!=='stop'&&!+$('minutes').value)throw Error('Kies een duur voor je slaaptimer.');if(kind==='music'&&!url&&$('query').value.trim())throw Error('Plak de link of neem het huidige nummer over.')
- return {d,kind,url,text,at:$('at').value,title:kind==='music'?$('query').value.slice(0,100):'',minutes:kind==='stop'?0:+$('minutes').value}
+ return {d,kind,url,text,resume:kind==='news'&&$('resumeMusic').checked,at:$('at').value,title:kind==='music'?$('query').value.slice(0,100):'',minutes:kind==='stop'?0:+$('minutes').value}
 }
 async function commit(){
  let ds=[...$('picks').querySelectorAll('input')].flatMap((b,i)=>b.checked?[i]:[])
@@ -129,9 +148,9 @@ async function init(){
  let b=button(n,'chip '+k,()=>edit(k,selected));draggable(b,{k});$('palette').append(b)}
  days.forEach(d=>{let l=document.createElement('label');l.innerHTML='<input type=checkbox>'+d.slice(0,2);$('picks').append(l)})
  load(await api('/load'))
- async function tick(){try{let x=await api('/status');now=x.now;$('clock').textContent=days[x.today].toUpperCase()+'  ·  '+now;$('status').textContent=x.status
+ async function tick(){try{let x=await api('/status');now=x.now;$('clock').textContent=days[x.today].toUpperCase()+'  ·  '+now;$('live').textContent=$('status').textContent=x.status
  if(today!==x.today){today=x.today;render()}
- if(x.rev!==plan.rev&&!$('editor').open)load(await api('/load'));upcoming()}catch(e){$('status').textContent='Geen verbinding met de Lenovo'}}
+ if(x.rev!==plan.rev&&!$('editor').open)load(await api('/load'));upcoming()}catch(e){$('live').textContent=$('status').textContent='Geen verbinding met de Lenovo'}}
  await tick();setInterval(tick,2500)
 }
 init()
